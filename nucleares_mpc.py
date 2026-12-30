@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import sys
 import time
 from collections import deque
 from pathlib import Path
@@ -19,9 +21,19 @@ from typing import Any
 
 import numpy as np
 
-BASE_DIR = Path(__file__).resolve().parent
-NN_WEIGHTS_FILE = BASE_DIR / "nucleares_nn.npz"
-DATASET_FILE = BASE_DIR / "nucleares_dataset.jsonl"
+
+def _get_app_dirs() -> tuple[Path, Path]:
+    if getattr(sys, "frozen", False):
+        data_dir = Path(sys.executable).resolve().parent
+        bundle_dir = Path(getattr(sys, "_MEIPASS", data_dir))
+        return data_dir, bundle_dir
+    base = Path(__file__).resolve().parent
+    return base, base
+
+
+DATA_DIR, BUNDLE_DIR = _get_app_dirs()
+NN_WEIGHTS_FILE = DATA_DIR / "nucleares_nn.npz"
+DATASET_FILE = DATA_DIR / "nucleares_dataset.jsonl"
 
 STG_MAX_VOL_L = 60000.0
 STEP_DT = 15.0  # Durata di 1 passo predittivo (secondi simulati)
@@ -440,9 +452,17 @@ class ResidualMLP:
 
     def load(self) -> bool:
         try:
-            if not self.weights_path.exists():
+            src = self.weights_path
+            if not src.exists() and BUNDLE_DIR != DATA_DIR:
+                bundled = BUNDLE_DIR / self.weights_path.name
+                if bundled.exists():
+                    try:
+                        shutil.copy2(bundled, self.weights_path)
+                    except OSError:
+                        src = bundled
+            if not src.exists():
                 return False
-            with np.load(self.weights_path) as z:
+            with np.load(src) as z:
                 if "wp_params" in z and len(z["wp_params"]) > 0:
                     k = min(len(self.DEFAULT_WP), len(z["wp_params"]))
                     self.wp_params[:k] = z["wp_params"][:k].astype(np.float64)

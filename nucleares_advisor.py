@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 import argparse
 import json
 import math
 import os
 import re
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -14,22 +17,37 @@ else:
     msvcrt = None  # type: ignore[assignment]
 
 import requests
-from rich import box
-from rich.columns import Columns
-from rich.console import Console, Group
-from rich.live import Live
-from rich.panel import Panel
-from rich.table import Table
-from rich.text import Text
+try:
+    from rich import box
+    from rich.columns import Columns
+    from rich.console import Console, Group
+    from rich.live import Live
+    from rich.panel import Panel
+    from rich.table import Table
+    from rich.text import Text
+    RICH_AVAILABLE = True
+except ImportError:
+    box = Columns = Console = Group = Live = Panel = Table = Text = None  # type: ignore[assignment]
+    RICH_AVAILABLE = False
 
 try:
     from nucleares_mpc import HybridMPCController
 except Exception:
     HybridMPCController = None  # type: ignore[assignment,misc]
 
+def _get_app_dirs() -> tuple[Path, Path]:
+    if getattr(sys, "frozen", False):
+        data_dir = Path(sys.executable).resolve().parent
+        bundle_dir = Path(getattr(sys, "_MEIPASS", data_dir))
+        return data_dir, bundle_dir
+    base = Path(__file__).resolve().parent
+    return base, base
+
+
+DATA_DIR, BUNDLE_DIR = _get_app_dirs()
 BASE_URL = "http://localhost:8785"
 DEFAULT_REFRESH_SECONDS = 1.0
-MODEL_FILE = Path(__file__).with_name("nucleares_model.json")
+MODEL_FILE = DATA_DIR / "nucleares_model.json"
 
 # Capacità nominali serbatoi/STG in Nucleares (da VALVE_PANEL_JSON)
 STG_MAX_VOLUME_L = 60000.0
@@ -706,8 +724,16 @@ class PlantModel:
 
     def _load(self) -> None:
         try:
-            if self.model_path.exists():
-                loaded = json.loads(self.model_path.read_text(encoding="utf-8"))
+            src = self.model_path
+            if not src.exists() and BUNDLE_DIR != DATA_DIR:
+                bundled = BUNDLE_DIR / self.model_path.name
+                if bundled.exists():
+                    try:
+                        shutil.copy2(bundled, self.model_path)
+                    except OSError:
+                        src = bundled
+            if src.exists():
+                loaded = json.loads(src.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):
                     for k, v in loaded.items():
                         if k in self.params:
@@ -5287,6 +5313,10 @@ def main() -> None:
             open_browser=True,
         )
         return
+
+    if not RICH_AVAILABLE:
+        print("Errore: il pacchetto 'rich' è richiesto per la modalità terminale (TUI). Installa con: pip install rich")
+        sys.exit(1)
 
     app_state: dict[str, Any] = {
         "maint": parse_maint_arg(args.maint),

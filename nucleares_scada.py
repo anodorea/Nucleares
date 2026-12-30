@@ -31,7 +31,14 @@ try:
 except Exception:
     HybridMPCController = None  # type: ignore[assignment,misc]
 
-UI_FILE = Path(__file__).with_name("scada_ui.html")
+def _resolve_ui_file() -> Path:
+    if getattr(sys, "frozen", False):
+        bundle_dir = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+        return bundle_dir / "scada_ui.html"
+    return Path(__file__).resolve().with_name("scada_ui.html")
+
+
+UI_FILE = _resolve_ui_file()
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8790
 
@@ -341,6 +348,7 @@ def run_scada_server(
     maint_loops: set[int] | None = None,
     core_mode: str = "normal",
     open_browser: bool = True,
+    desktop: bool = True,
 ) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -348,19 +356,77 @@ def run_scada_server(
     hub = ScadaStateHub(interval=interval, maint_loops=maint_loops, core_mode=core_mode)
     hub.start()
     server_ref: list[ThreadingHTTPServer] = []
+    window_ref: list[Any] = []
 
     def _trigger_shutdown() -> None:
+        if window_ref:
+            try:
+                window_ref[0].destroy()
+                return
+            except Exception:
+                pass
         if server_ref:
             server_ref[0].shutdown()
 
-    server = ThreadingHTTPServer((host, port), make_handler(hub, shutdown_cb=_trigger_shutdown))
+    handler_cls = make_handler(hub, shutdown_cb=_trigger_shutdown)
+    try:
+        server = ThreadingHTTPServer((host, port), handler_cls)
+    except OSError:
+        if port == 0:
+            hub.stop()
+            raise
+        server = ThreadingHTTPServer((host, 0), handler_cls)
     server_ref.append(server)
-    url = f"http://{host}:{port}"
+    actual_port = server.server_address[1]
+    url = f"http://{host}:{actual_port}"
     print(f"Nucleares Unit-1 DCS attivo su {url}")
     print(f"  Game server : {adv.BASE_URL}")
     print(f"  Manutenzione: {sorted(maint_loops) if maint_loops else 'nessuno'}")
     print(f"  Core mode   : {core_mode}")
     print("  CTRL+C per fermare e salvare modello e rete neurale.")
+
+    webview_mod = None
+    if desktop and open_browser:
+        try:
+            import webview as _webview
+            webview_mod = _webview
+        except Exception:
+            webview_mod = None
+
+    if webview_mod is not None:
+        http_thread = threading.Thread(target=server.serve_forever, daemon=True, name="NuclearesHttpServer")
+        http_thread.start()
+        try:
+            win = webview_mod.create_window(
+                "Nucleares — Unit-1 DCS",
+                url=url,
+                width=1440,
+                height=900,
+                min_size=(1024, 680),
+            )
+            window_ref.append(win)
+            try:
+                webview_mod.start(private_mode=False)
+            except TypeError:
+                webview_mod.start()
+            return
+        except KeyboardInterrupt:
+            print("\nArresto server e salvataggio modelli...")
+            return
+        except Exception as exc:
+            print(f"Finestra desktop non disponibile ({exc}); apro il browser...")
+            window_ref.clear()
+            webbrowser.open(url)
+            try:
+                http_thread.join()
+            except KeyboardInterrupt:
+                print("\nArresto server e salvataggio modelli...")
+            return
+        finally:
+            server.shutdown()
+            server.server_close()
+            hub.stop()
+            print("Salvataggio completato.")
 
     if open_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
@@ -387,6 +453,7 @@ def main() -> None:
         default="normal",
         help="Modalità Core iniziale",
     )
+    parser.add_argument("--browser", action="store_true", help="Apri nel browser di sistema invece della finestra desktop")
     parser.add_argument("--no-browser", action="store_true", help="Non aprire automaticamente il browser")
     args = parser.parse_args()
 
@@ -397,6 +464,7 @@ def main() -> None:
         maint_loops=adv.parse_maint_arg(args.maint),
         core_mode=args.core_mode,
         open_browser=not args.no_browser,
+        desktop=not args.browser,
     )
 
 

@@ -594,7 +594,7 @@ class AdaptiveTracker:
             if st.get("target") is not None and now < st.get("expires", 0.0) and st.get("dir") == desired_dir:
                 tgt = float(st["target"])
                 if abs(curr_val - tgt) <= tol:
-                    # Manovra completata dall'operatore -> entra subito in assestamento!
+                    # Manovra completata, entra in assestamento
                     st["target"] = None
                     st["settle_until"] = now + settle_s
                     return 0.0, f"SETTLING:{int(round(settle_s))}"
@@ -658,7 +658,7 @@ class AdaptiveTracker:
                 ch["scale"] = max(1.0, ch["scale"] * 0.85)
                 ch["metric_at_change"] = metric_val
                 ch["sim_elapsed"] = 0.0
-                ch["note"] = "[IN EFFETTO ✓: trend ok, attendi stabilizzazione]"
+                ch["note"] = "[IN EFFETTO: trend ok, attendi stabilizzazione]"
                 return max(0.5, ch["scale"] * 0.5), 0, ch["note"]
 
             if ch["sim_elapsed"] >= eval_window:
@@ -722,11 +722,17 @@ class PlantModel:
         now = time.monotonic()
         if not force and (now - self.last_save_ts) < 25.0:
             return
+        tmp_path = self.model_path.with_suffix(".tmp.json")
         try:
-            self.model_path.write_text(json.dumps(self.params, indent=2), encoding="utf-8")
+            tmp_path.write_text(json.dumps(self.params, indent=2), encoding="utf-8")
+            os.replace(tmp_path, self.model_path)
             self.last_save_ts = now
         except Exception:
-            pass
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
 
     def _update_rate(self, key: str, value: float, sim_dt: float, alpha: float = 0.25) -> float:
         prev = self.prev_vals.get(key)
@@ -893,7 +899,7 @@ class PlantModel:
         obs_rate = self.rate(f"stg_fill_{k_id}")
         rate_s = obs_rate if abs(obs_rate) > 0.002 else mass_rate_pct_s
         proj_60s = clamp(fill_pct + rate_s * 60.0, 0.0, 100.0)
-        # Trim morbido con tangente iperbolica (mai scatti violenti!)
+        # Trim morbido verso il livello target con tanh
         lvl_trim = 6.0 * math.tanh((55.0 - proj_60s) / 22.0)
         return clamp(eq_pump + lvl_trim, 0.0, 100.0), proj_60s
 
@@ -930,7 +936,7 @@ class PlantModel:
         rods_eq = self.params["rods_eq"]
         rod_gain = max(0.5, float(self.params["rod_crit_gain"]))
 
-        # 1. GERARCHIA PWR (Barre per ultime!): se Core è entro ±16°C e criticità contenuta, NON toccare le barre!
+        # 1. Se Core entro +-16C e criticità contenuta, non toccare le barre
         if (abs(err_now) <= 16.0 and abs(core_crit) <= 0.9) or (abs(err_proj) <= 18.0 and abs(core_crit) <= 1.2):
             return {
                 "kind": "hold",
@@ -941,8 +947,7 @@ class PlantModel:
                 "reason": "converging",
             }
 
-        # 2. Accoppiamento termico: se stiamo riducendo estrazione (chiusura Bypass/surplus) e il Core è solo leggermente freddo,
-        # il Core si riscalderà da solo -> NON estrarre le barre!
+        # 2. Riduzione estrazione con Core leggermente freddo: si riscalda da solo
         if extraction_will_drop and -28.0 <= err_now <= 25.0 and core_temp >= core_temp_op - 30.0 and core_crit >= -0.4:
             return {
                 "kind": "coupled_hold",
@@ -953,7 +958,7 @@ class PlantModel:
                 "reason": "riducendo Bypass/surplus il Core salirà da solo: NON estrarre le barre",
             }
 
-        # 3. Frenata preventiva anti-overshoot: ora sei sotto/sopra, ma tra 45s supereresti il target!
+        # 3. Frenata anti-overshoot su previsione a 45s
         if (err_now > 5.0 and err_proj < -12.0) or (err_now < -5.0 and err_proj > 12.0):
             brake_dir = 1.0 if err_proj < 0 else -1.0  # +1% inserisci per frenare salita, -1% estrai per frenare discesa
             return {
@@ -965,13 +970,13 @@ class PlantModel:
                 "reason": "anti-overshoot",
             }
 
-        # 4. Controllo non lineare dolce con saturazione tanh: criticità obiettivo SEMPRE contenuta (-1.2 .. +1.2)
+        # 4. Saturazione tanh per limitare la criticità obiettivo (-1.2 .. +1.2)
         # Compensa anticipatamente se il carico sta per salire (il Core tenderà a raffreddarsi)
         coupling_bias = 0.25 if extraction_will_rise else (-0.25 if extraction_will_drop else 0.0)
         desired_crit = clamp(1.15 * math.tanh(err_proj / 40.0) + coupling_bias, -1.25, 1.25)
         crit_gap = desired_crit - core_crit
 
-        # Se la criticità attuale è già vicina a quella desiderata (e nel segno giusto), non toccare le barre!
+        # Criticità già vicina al target nello stesso segno
         if abs(crit_gap) < 0.35 and (core_crit * desired_crit) > 0:
             return {
                 "kind": "hold",
@@ -982,7 +987,7 @@ class PlantModel:
                 "reason": "crit_already_good",
             }
 
-        # Conversione non lineare criticità -> delta Rods %, con TETTO DI SICUREZZA RIGIDO ±1% / ±2% max!
+        # Conversione criticità -> delta rods con limite ±1% / ±2%
         raw_delta = -(crit_gap / rod_gain) * min(1.5, adapt_scale)
         max_step = 2.0 if abs(err_proj) > 35.0 else 1.0
         step = clamp(round(raw_delta), -max_step, max_step)
@@ -1639,7 +1644,7 @@ def compute_thermal_efficiency(
     score = 100.0
     target_mw_each = (demand_mw / len(synced_loops)) if demand_mw > 0 else 0.0
 
-    # 1. Perdite coordinate su Bypass + Resistor Banks (surplus disabilitato durante Evento Max Power!)
+    # 1. Perdite su Bypass e Resistor Banks (disabilitato durante Max Power)
     has_res_waste = (not max_power_event) and res_derived_mw > 1.5 and total_gen_mw > 0
     if (not max_power_event) and res_derived_mw > 0.5 and total_gen_mw > 0:
         res_loss_pct = (res_derived_mw / total_gen_mw) * 100.0
@@ -1730,7 +1735,7 @@ def compute_thermal_efficiency(
                     f"{' + '.join(parts_e)} (target ~{target_mw_each:.1f} MW, 0 MW dissipati)."
                 )
 
-    # 2. Qualità vapore STG (solo in fascia 45-62 bar: sotto 45 bar è già gestita in P1 STAB!)
+    # 2. Qualità vapore STG (fascia 45-62 bar; sotto 45 bar è gestita in P1)
     for lp in synced_loops:
         if 45.0 <= lp["sec_press"] < 62.0:
             score -= min(15.0, (62.0 - lp["sec_press"]) * 0.4)
@@ -1873,7 +1878,7 @@ def build_core_maintenance_guide(
                 )
             )
 
-        # 4. Raffreddamento attivo Core mantenendo pressione (evita vapore nel primario!)
+        # 4. Raffreddamento Core mantenendo pressione
         s4_done = core_temp <= 85.0 and not core_temp_residual
         if s4_done:
             steps.append((True, f"Core raffreddato in sicurezza ({core_temp:.1f}°C <= 85°C)"))
@@ -1903,7 +1908,7 @@ def build_core_maintenance_guide(
                     )
                 )
 
-        # 5. Spegnimento Riscaldatori Pressurizer & Depressurizzazione (SOLO sotto 95°C!)
+        # 5. Spegnimento riscaldatori Pressurizer e depressurizzazione (sotto 95°C)
         s5_done = (core_temp <= 95.0) and (not prz_heaters) and (core_press <= 2.5)
         if s5_done:
             steps.append((True, f"Primario depressurizzato ({core_press:.1f} bar) e Riscaldatori Pressurizer OFF"))
@@ -1943,7 +1948,7 @@ def build_core_maintenance_guide(
                 parts6.append(f"attendi Core <= 60°C (ora {core_temp:.1f}°C)")
             steps.append((False, "; ".join(parts6) + " prima di isolare i loop e aprire i portelli combustibile"))
 
-        # 7. Depressurizzazione SG e isolamento totale di TUTTI i loop (SOLO dopo Step 6!)
+        # 7. Depressurizzazione SG e isolamento loop (dopo Step 6)
         open_byp = [lp for lp in installed_loops if lp["bypass"] > 1.0]
         press_sg = [lp for lp in installed_loops if lp["sec_press"] > 2.5]
         open_iso = [
@@ -1970,7 +1975,7 @@ def build_core_maintenance_guide(
                 parts7.append("chiudi valvole isolamento In/Out/Feed/Cond su " + ", ".join(f"L{lp['num']}" for lp in open_iso))
             steps.append((False, "; ".join(parts7)))
 
-        # 8. Arresto ausiliari Condensatore & Vuoto (dopo isolamento loop!)
+        # 8. Arresto ausiliari condensatore e vuoto (dopo isolamento loop)
         aux_vac_off = (not vac_pump_on) and smsi_pct <= 1.0 and omsi_pct <= 1.0
         aux_d1_off = (not cond_pump_on) or cond_pump_spd <= 0.5
         s8_done = s7_done and aux_vac_off and aux_d1_off
@@ -2214,9 +2219,7 @@ def analyze_plant(
     actions: list[str] = []
     ok_notes: list[str] = []
 
-    # =========================================================================
-    # 0. LETTURA TELEMETRIA COMPLETA & AGGIORNAMENTO MODELLO PREDITTIVO
-    # =========================================================================
+    # 0. Lettura telemetria e aggiornamento modello
     core_temp = get_float(data, "CORE_TEMP", 0.0) or 0.0
     core_temp_op = get_float(data, "CORE_TEMP_OPERATIVE", 350.0) or 350.0
     core_temp_max = get_float(data, "CORE_TEMP_MAX", 550.0) or 550.0
@@ -2400,7 +2403,7 @@ def analyze_plant(
         loops_info=loops_info,
     )
 
-    # Accoppiamento carico termico globale: il Core sa già se stiamo per ridurre o aumentare estrazione vapore!
+    # Accoppiamento carico termico globale per il calcolo del Core
     net_pre_mw = max(0.0, (total_gen_kw / 1000.0) - res_derived_pre)
     comp_pre_pct = (net_pre_mw / demand_mw_pre * 100.0) if demand_mw_pre > 0 else 100.0
     extraction_will_drop = (res_derived_pre > 2.5) or any(
@@ -2408,9 +2411,7 @@ def analyze_plant(
     )
     extraction_will_rise = any_connected and demand_mw_pre > 0 and comp_pre_pct < 90.0
 
-    # =========================================================================
-    # 1. CORE & PRESSURIZER (PREDITTIVO & ACCOPPIATO)
-    # =========================================================================
+    # 1. Core e Pressurizer
 
     # Emergenze Core
     if imminent_fusion or (core_temp > 0 and core_temp >= core_temp_max - 35):
@@ -2503,10 +2504,10 @@ def analyze_plant(
                     f"ACCENDI Riscaldatori Pressurizer (OFF -> ON, potenza 100%){esc_extra}."
                 )
             else:
-                # Diagnosi mirata del perché la pressione non sale con i riscaldatori già accesi!
+                # Verifica perché la pressione non sale con riscaldatori accesi
                 causes = []
                 if prz_temp >= prz_temp_op - 2.0:
-                    # I riscaldatori sono già a temperatura massima (~350-353°C): da soli NON possono spingere oltre!
+                    # Riscaldatori già vicino alla temperatura massima (~350-353°C)
                     if not primary_full and (primary_lvl < 96.0 or prz_fill < 56.0):
                         causes.append(
                             f"ACCENDI Freight Pump Internal (Charging Pump) per alzare Livello Primario {primary_lvl:.0f}% -> 98% / Pzr {prz_fill:.0f}% -> 60% "
@@ -2688,9 +2689,7 @@ def analyze_plant(
                 f"[CORE] Livello circuito primario in calo ({primary_lvl:.1f}% -> target 85%): attiva Freight Pump Internal."
             )
 
-    # =========================================================================
-    # 2. CONDENSATORE, VUOTO & VALVOLE OMSI / SMSI
-    # =========================================================================
+    # 2. Condensatore, vuoto e valvole OMSI/SMSI
     cond_vac_raw = get_float(data, "CONDENSER_VACUUM", 0.0) or 0.0
     cond_vac_pct = cond_vac_raw * 100.0 if cond_vac_raw <= 1.0 else cond_vac_raw
     cond_press = get_float(data, "CONDENSER_PRESSURE", 0.0) or 0.0
@@ -2732,7 +2731,7 @@ def analyze_plant(
             f"{crv_note} per evitare perdita vuoto!"
         )
 
-    # Interblocco Manuale Nucleares (p. 31): CRV deve stare CHIUSA (0%) mentre Vacuum Pump è accesa!
+    # Interblocco manuale Nucleares (p. 31): CRV chiusa con vacuum pump accesa
     if vac_pump_on and ret_valve_pct > 1.0:
         crv_txt, _, _ = fmt_step("Condensate Return Valve", ret_valve_pct, -ret_valve_pct)
         actions.append(
@@ -2841,9 +2840,7 @@ def analyze_plant(
             f"[CONDENSATORE] Livello acqua condensatore alto ({cond_vol:.0f} L / {cond_vol_pct:.0f}%): controlla valvole di ritorno/drenaggio."
         )
 
-    # =========================================================================
-    # 3 & 4. ANALISI LOOP SECONDARI, STG, TURBINE & SINCRONIZZAZIONE (PREDITTIVA)
-    # =========================================================================
+    # 3-4. Loop secondari, STG, turbine e sincronizzazione
     p1_lever_dirs: dict[tuple[str, int], int] = {}
     for lp in loops_info:
         loop_num = lp["num"]
@@ -3082,9 +3079,7 @@ def analyze_plant(
         elif connected:
             ok_notes.append(f"Turbina {loop_num} SYNC ({gen_kw / 1000.0:.1f} MW)")
 
-    # =========================================================================
-    # 5. DOMANDA DELLA CITTÀ & RESISTOR BANKS
-    # =========================================================================
+    # 5. Domanda rete e resistor bank
     demand_mw = get_float(data, "POWER_DEMAND_MW", 0.0) or 0.0
     total_gen_mw = total_gen_kw / 1000.0
     res_derived_mw = get_float(data, "RES_EFFECTIVELY_DERIVED_ENERGY_MW", 0.0) or 0.0
@@ -3209,7 +3204,7 @@ def analyze_plant(
                     eq_m = plant_model.predict_mscv_target(lp["num"], target_each, lp["sec_press"], lp["mscv"], lp_mw)
                     dm = clamp(round(max(1.0, (eq_m - lp["mscv"]) * 0.7 * min(1.4, scale_g))), 1.0, 3.0)
                     m_txt, _, eff_d = fmt_step(f"MSCV {lp['num']}", lp["mscv"], dm)
-                    # Accoppiamento H2O STG: NON alzare Pompa Sec se H2O è già alta (>68%)!
+                    # Evita di alzare pompa secondaria se livello H2O già sopra il 68%
                     if lp["fill_pct"] > 68.0:
                         sec_part = f" (NON alzare Pompa Sec {lp['num']}: H2O già al {lp['fill_pct']:.0f}%)"
                     else:
@@ -3241,9 +3236,7 @@ def analyze_plant(
                 "Abilita altri banchi o riduci subito MSCV!"
             )
 
-    # =========================================================================
-    # 6. ALIMENTAZIONE INTERNA, BACKUP GENERATORS & BATTERIE
-    # =========================================================================
+    # 6. Alimentazione interna, backup e batterie
     pwr_turbine_kw = get_float(data, "POWER_FROM_TURBINE_KW", 0.0) or 0.0
     pwr_external_kw = get_float(data, "POWER_FROM_EXTERNAL_KW", 0.0) or 0.0
     pwr_emg_gen_kw = get_float(data, "EMERGENCY_GENERATOR_POWER_OUTPUT_KW", 0.0) or 0.0
@@ -3398,9 +3391,7 @@ def analyze_plant(
         "demand_rate_min": demand_rate_min,
     }
 
-    # =========================================================================
-    # 7. USURA & SALUTE MACCHINE (POMPE, EJECTOR, RESISTOR, FREIGHT NO-CHEM)
-    # =========================================================================
+    # 7. Usura e salute macchine (pompe, ejector, resistor)
     cool_rep = maint_rep.get("cooling_pump", {})
     ej_rep = maint_rep.get("ejector", {})
     cond_pump_wear = cool_rep.get("wear")
@@ -3723,10 +3714,9 @@ def analyze_plant(
         else None
     )
 
-    # --- CHECKLIST UNICA INTEGRATA (1 SOLO CERVELLO WP-PINN-MPC v4.0, ZERO CONTRADDIZIONI!) ---
-    # Quando WP-PINN-MPC v4.0 è attivo, gestisce in ESCLUSIVA tutte le leve continue/semi-continue
+    # Checklist unificata: quando MPC è attivo gestisce le leve continue, P1 mantiene gli interblocchi discreti
     # (Rods, Prim, Sec, MSCV, Bypass, Pump D1, PZR Spray/Relief/Heaters/Charging/Letdown, Cond OMSI/Charging/Drain).
-    # Gli interblocchi P1 discreti (Emergenze, circuito pieno, Vuoto Startup/Relief, CRV, Alimentazione, Sync, Procedure) restano integrati!
+    # Interblocchi discreti P1 (emergenze, vuoto, CRV, alimentazione, sync, procedure) restano attivi.
     mpc_owns_continuous = mpc_plan is not None and mpc_plan.get("mode") in ("grid", "max_power", "recovery")
 
     def _is_continuous_mpc_rule(msg: str) -> bool:
@@ -3918,7 +3908,7 @@ def analyze_plant(
             }
         )
 
-    # 3. P2 WP-PINN-MPC (UNICO piano coordinato per tutte le leve continue & PZR: 1 target bloccato per leva!)
+    # P2 MPC: un target bloccato per ciascuna leva attiva
     if mpc_owns_continuous and mpc_plan is not None:
         latch = mpc_plan.get("latch") or {}
         l_state = latch.get("state", "HOLD")
@@ -3940,7 +3930,7 @@ def analyze_plant(
                     master_checklist.append(
                         {
                             "prio": "P2-MPC-DONE",
-                            "badge": "✓ FATTO",
+                            "badge": "FATTO",
                             "style": "bold white on green",
                             "cmd": cmd_s,
                             "detail": det_s,
@@ -4002,7 +3992,7 @@ def analyze_plant(
             master_checklist.append(
                 {
                     "prio": "P2-MPC-DONE",
-                    "badge": "✓ PRONTO",
+                    "badge": "PRONTO",
                     "style": "bold white on green",
                     "cmd": "MANUTENZIONE TOTALE PRONTA",
                     "detail": "Impianto freddo, depressurizzato e isolato — procedi con la manutenzione Core/Loop",
@@ -4579,7 +4569,7 @@ def build_header_panel(
     meta = analysis["meta"]
     core = analysis["core"]
     header_text = Text()
-    header_text.append(" SCADA-DCS // NUCLEARES UNIT-1 ", style="bold white on blue")
+    header_text.append(" UNIT-1 | DCS ", style="bold white on blue")
     header_text.append(f"  G{meta['day']} {meta['time']} ", style="bold cyan")
     if meta["sim_speed"] <= 0.0:
         header_text.append(" PAUSA ", style="bold black on yellow")
@@ -5104,7 +5094,7 @@ def build_dashboard(
             )
         )
 
-    # --- PIANO COORDINATO MPC + RETE NEURALE (+60s) (SEMPRE VISIBILE: PRODUZIONE / RECUPERO / STANDBY) ---
+    # Piano coordinato MPC + rete neurale (+60s)
     mpc_panel = build_mpc_panel(analysis.get("mpc_plan"))
     if mpc_panel is not None:
         renderables.append(mpc_panel)
@@ -5205,7 +5195,7 @@ def build_offline_panel(err_msg: str, refresh_s: float) -> Panel:
     txt.append(f"Dettaglio: {err_msg}\n", style="yellow")
     txt.append("Controlla che il gioco sia aperto e il Webserver abilitato su localhost:8785.\n", style="white")
     txt.append(f"Nuovo tentativo tra {refresh_s:.1f}s... (CTRL+C per uscire)", style="dim")
-    return Panel(txt, title="[bold red]SCADA-DCS // NUCLEARES UNIT-1 - OFFLINE[/bold red]", border_style="red", box=box.ROUNDED)
+    return Panel(txt, title="[bold red]UNIT-1 | DCS - OFFLINE[/bold red]", border_style="red", box=box.ROUNDED)
 
 
 def parse_maint_arg(raw: str | None) -> set[int]:
@@ -5330,7 +5320,7 @@ def main() -> None:
 
     try:
         with Live(
-            Panel("Connessione a Nucleares in corso...", title="SCADA-DCS // NUCLEARES UNIT-1", border_style="cyan"),
+            Panel("Connessione a Nucleares in corso...", title="UNIT-1 | DCS", border_style="cyan"),
             console=console,
             screen=True,
             refresh_per_second=4,

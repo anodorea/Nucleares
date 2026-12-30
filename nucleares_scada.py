@@ -69,6 +69,7 @@ class ScadaStateHub:
         self.history: collections.deque[dict[str, Any]] = collections.deque(maxlen=180)
         self._stop_event = threading.Event()
         self._wake_event = threading.Event()
+        self._poll_lock = threading.Lock()
         self._thread = threading.Thread(target=self._poll_loop, daemon=True, name="NuclearesScadaPoller")
 
     def start(self) -> None:
@@ -85,6 +86,10 @@ class ScadaStateHub:
                 self.mpc_ctrl.save()
 
     def _poll_once(self) -> None:
+        with self._poll_lock:
+            self._poll_once_locked()
+
+    def _poll_once_locked(self) -> None:
         try:
             data, missing, res_json, loops_json, valves_json = adv.fetch_plant_state()
             with self.lock:
@@ -194,7 +199,10 @@ class ScadaStateHub:
         changed = False
         with self.lock:
             if action == "toggle_maint":
-                lp = int(payload.get("loop", 0))
+                try:
+                    lp = int(payload.get("loop", 0))
+                except (TypeError, ValueError):
+                    lp = 0
                 if lp in (1, 2, 3):
                     if lp in self.maint_loops:
                         self.maint_loops.remove(lp)
@@ -237,7 +245,6 @@ class ScadaStateHub:
                     self._manual_unlink = False
                 changed = True
         if changed:
-            self._wake_event.set()
             self._poll_once()
         return self.snapshot()
 
@@ -300,7 +307,14 @@ def make_handler(hub: ScadaStateHub, shutdown_cb: Any = None):
         def do_POST(self) -> None:
             path = urlparse(self.path).path
             if path == "/api/control":
-                length = int(self.headers.get("Content-Length", "0") or "0")
+                try:
+                    length = int(self.headers.get("Content-Length", "0") or "0")
+                except ValueError:
+                    self._send_json({"error": "Content-Length non valido"}, HTTPStatus.BAD_REQUEST)
+                    return
+                if length < 0:
+                    self._send_json({"error": "Content-Length non valido"}, HTTPStatus.BAD_REQUEST)
+                    return
                 raw = self.rfile.read(min(length, 65536)) if length > 0 else b"{}"
                 try:
                     payload = json.loads(raw.decode("utf-8"))
@@ -342,15 +356,11 @@ def run_scada_server(
     server = ThreadingHTTPServer((host, port), make_handler(hub, shutdown_cb=_trigger_shutdown))
     server_ref.append(server)
     url = f"http://{host}:{port}"
-    print("=" * 68)
-    print("  NUCLEARES SCADA-DCS // PLANCIA GRAFICA & SINOTTICI P&ID LIVE")
-    print("=" * 68)
-    print(f"  Console Web attiva su : {url}")
-    print(f"  Webserver gioco       : {adv.BASE_URL}")
-    print(f"  Loop in manutenzione  : {sorted(maint_loops) if maint_loops else 'nessuno'}")
-    print(f"  Modalità Core         : {core_mode}")
-    print("  Premi CTRL+C per arrestare e salvare Rete Neurale e Modello.")
-    print("=" * 68)
+    print(f"Nucleares Unit-1 DCS attivo su {url}")
+    print(f"  Game server : {adv.BASE_URL}")
+    print(f"  Manutenzione: {sorted(maint_loops) if maint_loops else 'nessuno'}")
+    print(f"  Core mode   : {core_mode}")
+    print("  CTRL+C per fermare e salvare modello e rete neurale.")
 
     if open_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
@@ -358,12 +368,11 @@ def run_scada_server(
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nArresto SCADA-DCS e salvataggio modelli in corso...")
+        print("\nArresto server e salvataggio modelli...")
     finally:
-        server.shutdown()
         server.server_close()
         hub.stop()
-        print("Modelli salvati correttamente. Arrivederci.")
+        print("Salvataggio completato.")
 
 
 def main() -> None:

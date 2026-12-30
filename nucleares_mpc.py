@@ -1,18 +1,17 @@
 """
-Motore ibrido Fisica + Rete Neurale Residua Whole-Plant + MPC Congiunto (v3.0) per Nucleares.
+Motore ibrido Fisica + Rete Neurale Residua + MPC Congiunto per Nucleares.
 
-- Base fisica PWR accoppiata Whole-Plant (Core + Primario/Valvole + SG/Turbine + Pressurizer + Condensatore/D1).
-- Rete neurale residua WP-PINN (24 -> 64 -> 64 [skip] -> 32 -> 7 in NumPy con Huber loss mascherata e Adam):
-  retrocompatibile con le transizioni 17->4 in nucleares_dataset.jsonl, impara online
-  anche PZR (dP, dFill) e Condensatore (dT_cond) salvando pesi e guadagni in nucleares_nn.npz.
-- Ottimizzatore MPC congiunto simultaneo su orizzonte 60s (4 x 15s, CEM a 2 passate):
-  ottimizza in un solo spazio decisionale TUTTI i loop attivi insieme + Barre (per ultime) + Pump D1 + PZR (Spray/Heaters/Relief),
-  supportando LINK LOOP: ON, LINK LOOP: OFF (con bilanciamento salva-usura) e fase di ALLINEAMENTO loop prima del Link.
+- Modello fisico PWR accoppiato (Core, Primario/Valvole, SG/Turbine, Pressurizer, Condensatore/D1).
+- Rete neurale residua (ResidualMLP 32 -> 80 -> 80 [skip] -> 40 -> 10) in NumPy con Huber loss
+  mascherata e Adam, retrocompatibile con transizioni legacy 17->4 e 24->7 in nucleares_dataset.jsonl.
+- Ottimizzatore MPC congiunto su orizzonte 60s (4 x 15s, CEM a 2 passate) con supporto
+  Link Loop, bilanciamento salva-usura e fase di allineamento.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections import deque
 from pathlib import Path
@@ -198,7 +197,7 @@ class ResidualMLP:
     def __init__(self, weights_path: Path = NN_WEIGHTS_FILE, seed: int = 42) -> None:
         self.weights_path = weights_path
         rng = np.random.default_rng(seed)
-        # Xavier init per strati nascosti, ZERO init per strato finale (parte da residuo = 0 -> fisica pura!)
+        # Xavier per hidden layer, zero sul layer finale per partire dal modello fisico puro
         self.W1 = rng.normal(0.0, np.sqrt(2.0 / (self.IN_DIM + self.H1_DIM)), (self.IN_DIM, self.H1_DIM))
         self.b1 = np.zeros(self.H1_DIM, dtype=np.float64)
         self.W2 = rng.normal(0.0, np.sqrt(2.0 / (self.H1_DIM + self.H2_DIM)), (self.H1_DIM, self.H2_DIM))
@@ -414,9 +413,10 @@ class ResidualMLP:
         return self.mae_ema
 
     def save(self) -> None:
+        tmp_path = self.weights_path.with_suffix(".tmp.npz")
         try:
             np.savez(
-                self.weights_path,
+                tmp_path,
                 W1=self.W1,
                 b1=self.b1,
                 W2=self.W2,
@@ -430,39 +430,44 @@ class ResidualMLP:
                 val_mae=self.val_mae,
                 wp_params=self.wp_params,
             )
+            os.replace(tmp_path, self.weights_path)
         except Exception:
-            pass
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
 
     def load(self) -> bool:
         try:
             if not self.weights_path.exists():
                 return False
-            z = np.load(self.weights_path)
-            if "wp_params" in z and len(z["wp_params"]) > 0:
-                k = min(len(self.DEFAULT_WP), len(z["wp_params"]))
-                self.wp_params[:k] = z["wp_params"][:k].astype(np.float64)
-            if (
-                "W4" not in z
-                or z["W1"].shape != (self.IN_DIM, self.H1_DIM)
-                or z["W3"].shape != (self.H2_DIM, self.H3_DIM)
-                or z["W4"].shape != (self.H3_DIM, self.OUT_DIM)
-            ):
-                return False
-            self.W1 = z["W1"].astype(np.float64)
-            self.b1 = z["b1"].astype(np.float64)
-            self.W2 = z["W2"].astype(np.float64)
-            self.b2 = z["b2"].astype(np.float64)
-            self.W3 = z["W3"].astype(np.float64)
-            self.b3 = z["b3"].astype(np.float64)
-            self.W4 = z["W4"].astype(np.float64)
-            self.b4 = z["b4"].astype(np.float64)
-            meta = z["meta"]
-            self.train_steps = int(meta[0])
-            self.samples_seen = int(meta[1])
-            if "mae" in z and len(z["mae"]) == self.OUT_DIM:
-                self.mae_ema = z["mae"].astype(np.float64)
-            if "val_mae" in z and len(z["val_mae"]) == self.OUT_DIM:
-                self.val_mae = z["val_mae"].astype(np.float64)
+            with np.load(self.weights_path) as z:
+                if "wp_params" in z and len(z["wp_params"]) > 0:
+                    k = min(len(self.DEFAULT_WP), len(z["wp_params"]))
+                    self.wp_params[:k] = z["wp_params"][:k].astype(np.float64)
+                if (
+                    "W4" not in z
+                    or z["W1"].shape != (self.IN_DIM, self.H1_DIM)
+                    or z["W3"].shape != (self.H2_DIM, self.H3_DIM)
+                    or z["W4"].shape != (self.H3_DIM, self.OUT_DIM)
+                ):
+                    return False
+                self.W1 = z["W1"].astype(np.float64)
+                self.b1 = z["b1"].astype(np.float64)
+                self.W2 = z["W2"].astype(np.float64)
+                self.b2 = z["b2"].astype(np.float64)
+                self.W3 = z["W3"].astype(np.float64)
+                self.b3 = z["b3"].astype(np.float64)
+                self.W4 = z["W4"].astype(np.float64)
+                self.b4 = z["b4"].astype(np.float64)
+                meta = z["meta"]
+                self.train_steps = int(meta[0])
+                self.samples_seen = int(meta[1])
+                if "mae" in z and len(z["mae"]) == self.OUT_DIM:
+                    self.mae_ema = z["mae"].astype(np.float64)
+                if "val_mae" in z and len(z["val_mae"]) == self.OUT_DIM:
+                    self.val_mae = z["val_mae"].astype(np.float64)
             self._init_adam()
             return True
         except Exception:
@@ -471,10 +476,10 @@ class ResidualMLP:
 
 class HybridMPCController:
     """
-    Controller predittivo Whole-Plant v4.0:
-    - Registra transizioni 32->10 reali ogni 15s simulati in nucleares_dataset.jsonl
-    - Addestra online WP-PINN (ResidualMLP 32->80->80->40->10) su Replay Buffer (retrocompatibile 17->4 e 24->7)
-    - Ottimizza simultaneamente tutti i loop attivi + Barre + Pump D1 + PZR (Spray/Heaters/Relief/Charging/Letdown) + Condensatore (OMSI/Vac/Charging/Drain)
+    Controller predittivo Whole-Plant:
+    - Registra transizioni 32->10 ogni 15s simulati in nucleares_dataset.jsonl
+    - Addestra online ResidualMLP (32->80->80->40->10) su replay buffer (retrocompatibile 17->4 e 24->7)
+    - Ottimizza loop attivi, barre, D1, PZR e condensatore
     """
 
     def __init__(
@@ -544,9 +549,12 @@ class HybridMPCController:
             for line in lines:
                 if not line.strip():
                     continue
-                rec = json.loads(line)
-                x_raw = np.array(rec["x"], dtype=np.float64)
-                y_raw = np.array(rec["y"], dtype=np.float64)
+                try:
+                    rec = json.loads(line)
+                    x_raw = np.array(rec["x"], dtype=np.float64)
+                    y_raw = np.array(rec["y"], dtype=np.float64)
+                except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+                    continue
                 if not (np.all(np.isfinite(x_raw)) and np.all(np.isfinite(y_raw))):
                     continue
                 if x_raw.shape == (17,) and y_raw.shape == (4,):
@@ -1635,7 +1643,7 @@ class HybridMPCController:
                     tp_mat[k_s, j] = _clamp(round(lp["prim_pump"] + det_rng.choice([-4.0, -2.0, 2.0, 4.0])), bd["prim_lo"], bd["prim_hi"])
                     tm_mat[k_s, j] = _clamp(round(lp["mscv"] + det_rng.choice([-2.0, -1.0, 1.0, 2.0])), 1.0, bd["mscv_hi"])
             else:
-                # Leva ausiliaria singola (solo se abilitata da gate fisico!)
+                # Singola leva ausiliaria (se abilitata)
                 pick_aux = k_s % 5
                 if pick_aux == 0 and allow_rods:
                     dr_a = float(det_rng.choice(d_rods_grid))
@@ -1654,7 +1662,7 @@ class HybridMPCController:
                     c_tcchg[k_s] = float(det_rng.choice(cchg_grid))
                     c_tcdrn[k_s] = float(det_rng.choice(cdrn_grid))
 
-        # Indice 0 = HOLD ESATTO su tutto l'impianto!
+        # Indice 0: hold su tutto l'impianto
         c_rods[0] = 0.0
         c_td1[0] = d1_curr
         c_tspr[0] = prz_spray
@@ -1969,7 +1977,7 @@ class HybridMPCController:
                     c_grid += w_t * 6.5 * np.maximum(0.0, sum_mw - demand_mw * 1.10) ** 2
                     c_grid += w_t * 0.40 * np.maximum(0.0, sum_mw - demand_mw)
 
-                # Convergenza inter-loop esplicita in fase ALIGN (porta tutti i loop agli stessi valori prima del Link!)
+                # Convergenza inter-loop in fase align prima del link
                 if eff_align and n_tgt >= 2:
                     p_stack = np.stack(pr_l, axis=1)
                     s_stack = np.stack(sc_l, axis=1)
@@ -2258,7 +2266,7 @@ class HybridMPCController:
         b_vac60 = float(bp_pred["vac_c"][bi]) if not is_hold_win else h_vac60
         b_cvol60 = float(bp_pred["c_vol"][bi]) if not is_hold_win else h_cvol60
 
-        # Telemetria explain reale (rete WP-PINN v4.0 + scomposizione costi + esplorazione CEM)
+        # Payload explain per grafici rete, costi e CEM
         total_prim_now_sc = sum(lp["prim_pump"] for lp in target_loops)
         X_rows = []
         for j, lp in enumerate(target_loops):
@@ -2387,7 +2395,7 @@ class HybridMPCController:
             "explain": explain_payload,
         }
 
-        # --- PLAN LATCHING UNIFICATO ---
+        # Plan latching
         now = time.monotonic()
         lp_map = {lp["num"]: lp for lp in target_loops}
         loop_nums = sorted(lp_map.keys())
@@ -2607,7 +2615,7 @@ class HybridMPCController:
             if all_done:
                 self._latched = None
                 self._settle_until = now + self.settle_s
-                self._settle_reason = "Manovra completata ✓ — attendo assestamento termico impianto..."
+                self._settle_reason = "Manovra completata — attendo assestamento termico impianto..."
             else:
                 return {
                     "mode": mode,

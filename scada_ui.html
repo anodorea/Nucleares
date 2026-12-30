@@ -1,27 +1,1015 @@
 <!DOCTYPE html>
-<html lang="it" data-theme="scada-dark">
+<html lang="it" data-theme="dcs-light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SCADA-DCS // NUCLEARES UNIT-1 MFD</title>
+<title>Unità 1 | DCS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script>
+(function() {
+  try {
+    var saved = localStorage.getItem("nucleares_hmi_theme_v2");
+    var valid = (saved === "dcs-dark" || saved === "crt" || saved === "dcs-light") ? saved : "dcs-light";
+    document.documentElement.setAttribute("data-theme", valid);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dcs-light");
+  }
+})();
+</script>
 <style>
-  :root, [data-theme="scada-dark"] {
+  /* TEMA 1: DCS CHIARO (ISA-101 / WORKSTATION CLASSICA) */
+  :root, [data-theme="dcs-light"] {
+    --bg-app: #B2B9C1;
+    --bg-chrome: #BCC2C9;
+    --bg-panel: #BCC2C9;
+    --bg-card: #C6CCD2;
+    --bg-btn: #BCC2C9;
+    --bg-btn-hover: #C8CDD4;
+    --bg-hdr-bar: #3B536E;
+    --bg-th: #A4ACB6;
+    --bg-field: #D2D6DC;
+    --row-alt: #C9CED5;
+    --bg-ann: #B4BAC2;
+    --bg-tile-off: #AEB5BD;
+    --bg-canvas: #CBD0D7;
+    --bg-inset: #C4C9D0;
+    --bg-header: #BCC2C9;
+    --bg-tabs: #BCC2C9;
+
+    /* Rilievo 3D classico */
+    --bevel-hi: #E4E7EB;
+    --bevel-lo: #7A828C;
+    --bevel-frame: #68707A;
+    --pid-sunk-tl: #5E656E;
+    --pid-sunk-br: #E2E6EA;
+
+    --border-strong: #7A828C;
+    --border-soft: #9CA3AC;
+    --grid-line: #A5ACB5;
+
+    --font-ui: Tahoma, "Segoe UI", Arial, sans-serif;
+    --font-mono: Consolas, "Liberation Mono", "IBM Plex Mono", monospace;
+    --text-main: #14171A;
+    --text-muted: #464E57;
+    --text-dim: #5F6873;
+    --text-hdr: #EAEEF2;
+    --text-hdr-sub: #C8D3DF;
+    --text-tile-off: #3D444D;
+    --text-invert: #EAEEF2;
+
+    /* Stati e allarmi (zero neon) */
+    --ok: #246E3F;
+    --ok-bg: #B9CEBE;
+    --ok-solid: #2E7D4A;
+    --ok-fg: #F0F3F6;
+    --warn: #8F5A00;
+    --warn-bg: #DAC9A4;
+    --warn-solid: #C98200;
+    --warn-fg: #14171A;
+    --crit: #A32020;
+    --crit-bg: #D9BFBF;
+    --crit-solid: #B82929;
+    --crit-fg: #F2F4F7;
+    --maint: #633B8F;
+    --maint-bg: #CBC0D8;
+    --maint-solid: #70489C;
+    --maint-fg: #F2F4F7;
+    --info: #3B536E;
+    --info-bg: #C1C9D2;
+
+    /* Grafici e strumenti su fondo carta grigio opaco */
+    --viz-idle: #8E96A0;
+    --viz-mid: #5A636E;
+    --viz-bright: #14171A;
+    --viz-bar: #4B6078;
+    --viz-bar-alt: #607082;
+    --viz-pos: #2F5D8A;
+    --viz-neg: #B87300;
+    --viz-chart-1: #B82929;
+    --viz-chart-2: #246E3F;
+    --viz-chart-3: #B87300;
+    --viz-chart-4: #2F5D8A;
+    --viz-chart-5: #6D4696;
+    --viz-readout-bg: #1B1F24;
+    --viz-readout-fg: #E4E8EE;
+
+    --gc-surface: #C6CCD2;
+    --gc-border: #8B939D;
+    --gc-neutral: #14171A;
+    --gc-dim: #464E57;
+    --gc-active: #3B536E;
+    --gc-amber: #C98200;
+    --gc-red: #B82929;
+    --accent-cyan: #3B536E;
+    --pipe-idle: #7A828C;
+    --pipe-white: #14171A;
+    --term-bg: #D2D6DC;
+    --term-row-border: #A5ACB5;
+    --radius: 0px;
+  }
+
+  /* TEMA 2: DCS SCURO (WINCC DARK / GRAFITE 3D) */
+  [data-theme="dcs-dark"] {
+    --bg-app: #23272D;
+    --bg-chrome: #2B2F36;
+    --bg-panel: #2B2F36;
+    --bg-card: #30353D;
+    --bg-btn: #353A42;
+    --bg-btn-hover: #3F454F;
+    --bg-hdr-bar: #223244;
+    --bg-th: #23272E;
+    --bg-field: #17191C;
+    --row-alt: #1C1F24;
+    --bg-ann: #252930;
+    --bg-tile-off: #20242A;
+    --bg-canvas: #17191C;
+    --bg-inset: #17191C;
+    --bg-header: #2B2F36;
+    --bg-tabs: #2B2F36;
+
+    --bevel-hi: #525964;
+    --bevel-lo: #141619;
+    --bevel-frame: #101215;
+    --pid-sunk-tl: #121417;
+    --pid-sunk-br: #4E5560;
+
+    --border-strong: #525964;
+    --border-soft: #3B414B;
+    --grid-line: #2E333B;
+
+    --font-ui: Tahoma, "Segoe UI", Arial, sans-serif;
+    --font-mono: Consolas, "Liberation Mono", "IBM Plex Mono", monospace;
+    --text-main: #DCE0E6;
+    --text-muted: #9199A4;
+    --text-dim: #6B737E;
+    --text-hdr: #E4E8EE;
+    --text-hdr-sub: #A5B4C6;
+    --text-tile-off: #87909C;
+    --text-invert: #14171A;
+
+    --ok: #389B5B;
+    --ok-bg: #1B2E22;
+    --ok-solid: #287D47;
+    --ok-fg: #F0F3F6;
+    --warn: #D9961A;
+    --warn-bg: #332712;
+    --warn-solid: #C98200;
+    --warn-fg: #14171A;
+    --crit: #E04848;
+    --crit-bg: #33181A;
+    --crit-solid: #B82929;
+    --crit-fg: #F2F4F7;
+    --maint: #A67AD4;
+    --maint-bg: #291E36;
+    --maint-solid: #7A50A8;
+    --maint-fg: #F2F4F7;
+    --info: #8BA4BF;
+    --info-bg: #242C36;
+
+    --viz-idle: #3C424B;
+    --viz-mid: #78808C;
+    --viz-bright: #DCE0E6;
+    --viz-bar: #6E7B8C;
+    --viz-bar-alt: #8D98A6;
+    --viz-pos: #5E8FC2;
+    --viz-neg: #C98200;
+    --viz-chart-1: #C93838;
+    --viz-chart-2: #329456;
+    --viz-chart-3: #C98200;
+    --viz-chart-4: #6894C4;
+    --viz-chart-5: #996EC7;
+    --viz-readout-bg: #101215;
+    --viz-readout-fg: #DCE0E6;
+
+    --gc-surface: #2B2F36;
+    --gc-border: #434954;
+    --gc-neutral: #DCE0E6;
+    --gc-dim: #9199A4;
+    --gc-active: #7FA5CC;
+    --gc-amber: #C98200;
+    --gc-red: #B82929;
+    --accent-cyan: #7FA5CC;
+    --pipe-idle: #454C57;
+    --pipe-white: #DCE0E6;
+    --term-bg: #17191C;
+    --term-row-border: #2E333B;
+    --radius: 0px;
+  }
+
+  /* TEMA 3: CRT VT220 (AMBRA DESATURATO ANNI '80) */
+  [data-theme="crt"] {
+    --bg-app: #090704;
+    --bg-chrome: #090704;
+    --bg-panel: #090704;
+    --bg-card: #0C0905;
+    --bg-btn: #090704;
+    --bg-btn-hover: #171106;
+    --bg-hdr-bar: #090704;
+    --bg-th: #0D0A05;
+    --bg-field: #090704;
+    --row-alt: #0D0A05;
+    --bg-ann: #090704;
+    --bg-tile-off: #090704;
+    --bg-canvas: #090704;
+    --bg-inset: #090704;
+    --bg-header: #090704;
+    --bg-tabs: #090704;
+
+    --bevel-hi: #7A5200;
+    --bevel-lo: #7A5200;
+    --bevel-frame: #090704;
+    --pid-sunk-tl: #7A5200;
+    --pid-sunk-br: #7A5200;
+
+    --border-strong: #D48B00;
+    --border-soft: #5A3C00;
+    --grid-line: #3E2900;
+
+    --font-ui: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+    --font-mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+    --text-main: #D48B00;
+    --text-muted: #7A5200;
+    --text-dim: #543800;
+    --text-hdr: #D48B00;
+    --text-hdr-sub: #7A5200;
+    --text-tile-off: #7A5200;
+    --text-invert: #090704;
+
+    --ok: #D48B00;
+    --ok-bg: #140F05;
+    --ok-solid: #D48B00;
+    --ok-fg: #090704;
+    --warn: #D48B00;
+    --warn-bg: #1A1305;
+    --warn-solid: #D48B00;
+    --warn-fg: #090704;
+    --crit: #E05226;
+    --crit-bg: #1A0A05;
+    --crit-solid: #E05226;
+    --crit-fg: #090704;
+    --maint: #D48B00;
+    --maint-bg: #140F05;
+    --maint-solid: #D48B00;
+    --maint-fg: #090704;
+    --info: #D48B00;
+    --info-bg: #120D04;
+
+    --viz-idle: #3E2900;
+    --viz-mid: #7A5200;
+    --viz-bright: #D48B00;
+    --viz-bar: #D48B00;
+    --viz-bar-alt: #A86F00;
+    --viz-pos: #D48B00;
+    --viz-neg: #7A5200;
+    --viz-chart-1: #E05226;
+    --viz-chart-2: #D48B00;
+    --viz-chart-3: #996500;
+    --viz-chart-4: #D48B00;
+    --viz-chart-5: #7A5200;
+    --viz-readout-bg: #090704;
+    --viz-readout-fg: #D48B00;
+
+    --gc-surface: #090704;
+    --gc-border: #5A3C00;
+    --gc-neutral: #D48B00;
+    --gc-dim: #7A5200;
+    --gc-active: #D48B00;
+    --gc-amber: #D48B00;
+    --gc-red: #E05226;
+    --accent-cyan: #D48B00;
+    --pipe-idle: #3E2900;
+    --pipe-white: #D48B00;
+    --term-bg: #090704;
+    --term-row-border: #3E2900;
+    --radius: 0px;
+  }
+
+  /* Scanline leggera in tema CRT */
+  [data-theme="crt"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.22;
+  }
+
+  /* BASE WORKSTATION 100VH */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+  }
+  body {
+    font-family: var(--font-ui);
+    font-weight: 400;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-size: 11.5px;
+    line-height: 1.3;
+    display: flex;
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  td, .tile, .pill, .btn, .kv-row {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* TOPBAR (BARRA SUPERIORE DOCKED) */
+  .topbar {
+    background: var(--bg-chrome);
+    color: var(--text-main);
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    flex-wrap: wrap;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  [data-theme="crt"] .topbar {
+    border-top: none;
+    border-bottom: 3px double #D48B00;
+    padding: 4px 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-hdr-bar);
+    color: var(--text-hdr);
+    border-top: 1px solid var(--bevel-hi);
+    border-left: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    border-right: 1px solid var(--bevel-lo);
+    padding: 2px 8px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  [data-theme="crt"] .brand-logo {
+    background: #090704;
+    color: #D48B00;
+    border: 1px solid #D48B00;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+  .hdr-clock {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-main);
+    padding: 2px 6px;
+    background: var(--bg-field);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+    white-space: nowrap;
+  }
+  [data-theme="crt"] .hdr-clock {
+    border: 1px solid #5A3C00;
+    background: #090704;
+  }
+  .hdr-ver {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .hdr-ver:empty { display: none; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+    background: var(--bg-field);
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+  [data-theme="crt"] .pill {
+    border: 1px solid #5A3C00;
+    background: #090704;
+    text-transform: uppercase;
+  }
+  .pill-nom, .pill-ok, .pill-info {
+    background: var(--bg-field);
+    color: var(--text-main);
+  }
+  .pill-dim {
+    background: var(--bg-tile-off);
+    color: var(--text-muted);
+  }
+  .pill-warn {
+    background: var(--warn-solid);
+    color: var(--warn-fg);
+  }
+  .pill-crit {
+    background: var(--crit-solid);
+    color: var(--crit-fg);
+  }
+  [data-theme="crt"] .pill-crit {
+    background: #090704;
+    color: #E05226;
+    border-color: #E05226;
+  }
+  [data-theme="crt"] .pill-warn {
+    background: #090704;
+    color: #D48B00;
+    border-color: #D48B00;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .active-modes-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* PULSANTI 3D (DCS) E TUI (CRT) */
+  .btn {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 3px 9px;
+    border-radius: 0;
+    background: var(--bg-btn);
+    color: var(--text-main);
+    border-top: 1px solid var(--bevel-hi);
+    border-left: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    border-right: 1px solid var(--bevel-lo);
+    box-shadow: 0 0 0 1px var(--bevel-frame);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: var(--bg-btn-hover);
+  }
+  .btn:active {
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+  .btn-compact {
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+  .btn-pair {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  /* LED 6x6 sui pulsanti di stato in entrambi i temi DCS */
+  [data-theme="dcs-light"] .btn.has-led,
+  [data-theme="dcs-dark"] .btn.has-led {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  [data-theme="dcs-light"] .btn.has-led::before,
+  [data-theme="dcs-dark"] .btn.has-led::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    display: inline-block;
+    flex-shrink: 0;
+    background: var(--bg-tile-off);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+  }
+  [data-theme="dcs-light"] .btn.has-led.active-link::before,
+  [data-theme="dcs-light"] .btn.has-led.active-startup::before,
+  [data-theme="dcs-light"] .btn.has-led.active-event::before,
+  [data-theme="dcs-light"] .btn.has-led.active-theme::before,
+  [data-theme="dcs-dark"] .btn.has-led.active-link::before,
+  [data-theme="dcs-dark"] .btn.has-led.active-startup::before,
+  [data-theme="dcs-dark"] .btn.has-led.active-event::before,
+  [data-theme="dcs-dark"] .btn.has-led.active-theme::before {
+    background: var(--ok-solid);
+  }
+  [data-theme="dcs-light"] .btn.has-led.active-shutdown::before,
+  [data-theme="dcs-dark"] .btn.has-led.active-shutdown::before {
+    background: var(--warn-solid);
+  }
+  [data-theme="dcs-light"] .btn.has-led.active-maint::before,
+  [data-theme="dcs-dark"] .btn.has-led.active-maint::before {
+    background: var(--maint-solid);
+  }
+
+  /* Stato premuto (bevel invertito) */
+  [data-theme="dcs-light"] .btn.active-maint,
+  [data-theme="dcs-light"] .btn.active-shutdown,
+  [data-theme="dcs-light"] .btn.active-startup,
+  [data-theme="dcs-light"] .btn.active-event,
+  [data-theme="dcs-light"] .btn.active-link,
+  [data-theme="dcs-light"] .btn.active-theme,
+  [data-theme="dcs-dark"] .btn.active-maint,
+  [data-theme="dcs-dark"] .btn.active-shutdown,
+  [data-theme="dcs-dark"] .btn.active-startup,
+  [data-theme="dcs-dark"] .btn.active-event,
+  [data-theme="dcs-dark"] .btn.active-link,
+  [data-theme="dcs-dark"] .btn.active-theme {
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+    background: var(--bg-field);
+  }
+  [data-theme="dcs-light"] .btn.active-maint,
+  [data-theme="dcs-dark"] .btn.active-maint { background: var(--maint-bg); }
+  [data-theme="dcs-light"] .btn.active-shutdown,
+  [data-theme="dcs-dark"] .btn.active-shutdown { background: var(--warn-bg); }
+  [data-theme="dcs-light"] .btn.active-link,
+  [data-theme="dcs-light"] .btn.active-startup,
+  [data-theme="dcs-light"] .btn.active-event,
+  [data-theme="dcs-dark"] .btn.active-link,
+  [data-theme="dcs-dark"] .btn.active-startup,
+  [data-theme="dcs-dark"] .btn.active-event { background: var(--ok-bg); }
+
+  [data-theme="dcs-light"] .btn-danger,
+  [data-theme="dcs-dark"] .btn-danger {
+    color: var(--crit);
+    font-weight: 700;
+  }
+  [data-theme="dcs-light"] .btn-danger:hover,
+  [data-theme="dcs-dark"] .btn-danger:hover {
+    background: var(--crit-solid);
+    color: var(--crit-fg);
+  }
+
+  /* CRT: pulsanti TUI piatti con parentesi; inversione piena solo su attivo */
+  [data-theme="crt"] .btn {
+    font-family: var(--font-mono);
+    background: #090704;
+    color: #D48B00;
+    border: 1px solid #7A5200;
+    box-shadow: none;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+  [data-theme="crt"] .btn::before { content: "[ "; }
+  [data-theme="crt"] .btn::after { content: " ]"; }
+  [data-theme="crt"] .btn:hover {
+    border-color: #D48B00;
+    background: #171106;
+  }
+  [data-theme="crt"] .btn:active {
+    transform: none;
+    background: #D48B00;
+    color: #090704;
+  }
+  [data-theme="crt"] .btn.active-maint,
+  [data-theme="crt"] .btn.active-shutdown,
+  [data-theme="crt"] .btn.active-startup,
+  [data-theme="crt"] .btn.active-event,
+  [data-theme="crt"] .btn.active-link,
+  [data-theme="crt"] .btn.active-theme {
+    background: #D48B00;
+    color: #090704;
+    border-color: #D48B00;
+    font-weight: 700;
+  }
+  [data-theme="crt"] .btn-danger {
+    border-color: #E05226;
+    color: #E05226;
+  }
+  [data-theme="crt"] .btn-danger:hover {
+    background: #E05226;
+    color: #090704;
+    border-color: #E05226;
+  }
+
+  .mode-badge-btn {
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    background: var(--ok-solid);
+    color: var(--ok-fg);
+    border-top: 1px solid var(--bevel-hi);
+    border-left: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    border-right: 1px solid var(--bevel-lo);
+  }
+  .mode-badge-btn.warn { background: var(--warn-solid); color: var(--warn-fg); }
+  .mode-badge-btn.maint { background: var(--maint-solid); color: var(--maint-fg); }
+  [data-theme="crt"] .mode-badge-btn {
+    font-family: var(--font-mono);
+    background: #090704;
+    color: #D48B00;
+    border: 1px solid #D48B00;
+    text-transform: uppercase;
+  }
+
+  /* ANNUNCIATOR BAR (TASSELLI INCASSATI) */
+  .annunciator {
+    background: var(--bg-ann);
+    border-top: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    padding: 3px 6px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  [data-theme="crt"] .annunciator {
+    border-top: none;
+    border-bottom: 1px solid #7A5200;
+    padding: 3px 8px;
+  }
+  .ann-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 3px;
+    white-space: nowrap;
+  }
+  [data-theme="crt"] .ann-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+  .tile {
+    padding: 2px 7px;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    min-width: 72px;
+    text-align: center;
+    white-space: nowrap;
+    background: var(--bg-tile-off);
+    color: var(--text-tile-off);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+  }
+  .tile-nom, .tile-ok, .tile-dim {
+    background: var(--bg-tile-off);
+    color: var(--text-tile-off);
+  }
+  .tile-info {
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+  .tile-mode {
+    background: var(--ok-solid);
+    color: var(--ok-fg);
+    font-weight: 700;
+  }
+  .tile-warn {
+    background: var(--warn-solid);
+    color: var(--warn-fg);
+    font-weight: 700;
+  }
+  .tile-crit {
+    background: var(--crit-solid);
+    color: var(--crit-fg);
+    font-weight: 700;
+    animation: flash-tile 1.1s steps(1, end) infinite;
+  }
+  [data-theme="crt"] .tile {
+    background: #090704;
+    color: #7A5200;
+    border: 1px solid #5A3C00;
+    text-transform: uppercase;
+  }
+  [data-theme="crt"] .tile-warn,
+  [data-theme="crt"] .tile-mode {
+    background: #090704;
+    color: #D48B00;
+    border-color: #D48B00;
+  }
+  [data-theme="crt"] .tile-crit {
+    background: #090704;
+    color: #E05226;
+    border-color: #E05226;
+  }
+  @keyframes flash-tile {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.78; }
+  }
+
+  /* WORKSPACE DOCKED 100VH (ZERO SPAZI MORTI) */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    min-width: 0;
+    background: var(--bg-app);
+  }
+  .view-section {
+    display: none;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+  .view-section.active {
+    display: flex;
+  }
+  #view-main.active,
+  #view-full.active {
+    flex: 1;
+    min-height: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  #view-loops.active,
+  #view-trends.active,
+  #view-maint.active {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 6px;
+    gap: 6px;
+  }
+
+  /* BANNER ERRORI COMUNICAZIONE E STATI */
+  .comm-banner {
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--bevel-lo);
+    background: var(--crit-bg);
+    color: var(--text-main);
+    min-width: 0;
+    width: 100%;
+  }
+  .comm-banner.show { display: flex; }
+  .comm-banner.state-warn { background: var(--warn-bg); }
+  .comm-banner.state-ok { background: var(--ok-bg); }
+  .comm-banner-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 2px 6px;
+    min-width: 0;
+  }
+  .comm-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    background: var(--crit-solid);
+    color: var(--crit-fg);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .comm-banner.state-warn .comm-tag { background: var(--warn-solid); color: var(--warn-fg); }
+  .comm-banner.state-ok .comm-tag { background: var(--ok-solid); color: var(--ok-fg); }
+  .comm-summary {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .comm-details {
+    display: none;
+    margin: 0;
+    padding: 5px 8px;
+    border-top: 1px solid var(--border-strong);
+    background: var(--bg-field);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+  .comm-details.open { display: block; }
+
+  /* CRT: prefisso testuale pulito, nessun badge rosso pieno */
+  [data-theme="crt"] .comm-banner {
+    background: #090704;
+    border-bottom: 1px solid #7A5200;
+  }
+  [data-theme="crt"] .comm-banner.state-crit { border-bottom-color: #E05226; }
+  [data-theme="crt"] .comm-tag {
+    background: transparent;
+    color: #E05226;
+    padding: 0;
+    text-transform: uppercase;
+  }
+  [data-theme="crt"] .comm-banner.state-warn .comm-tag,
+  [data-theme="crt"] .comm-banner.state-ok .comm-tag {
+    background: transparent;
+    color: #D48B00;
+  }
+  [data-theme="crt"] .comm-summary {
+    color: #D48B00;
+    text-transform: uppercase;
+  }
+  [data-theme="crt"] .comm-details {
+    border-top-color: #5A3C00;
+  }
+
+  .event-banner {
+    display: none;
+    flex-shrink: 0;
+    background: var(--warn-bg);
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--text-main);
+    padding: 3px 8px;
+    font-size: 11.5px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+  }
+  .event-banner.banner-ok { background: var(--ok-bg); }
+  .event-banner.show { display: flex; }
+  [data-theme="crt"] .event-banner {
+    background: #090704;
+    border-bottom: 1px solid #D48B00;
+  }
+
+  .alarm-strip {
+    flex-shrink: 0;
+    background: var(--crit-bg);
+    border-bottom: 1px solid var(--crit-solid);
+    color: var(--text-main);
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .p1-banner {
+    flex-shrink: 0;
+    background: var(--crit-bg);
+    border-bottom: 1px solid var(--crit-solid);
+    padding: 3px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    min-width: 0;
+  }
+  .p1-banner.warn {
+    background: var(--warn-bg);
+    border-bottom-color: var(--warn-solid);
+  }
+
+  /* PANNELLI INDUSTRIALI */
+  .scada-panel {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--bevel-hi);
+    border-left: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    border-right: 1px solid var(--bevel-lo);
+    border-radius: 0;
+    overflow: hidden;
+    min-width: 0;
+  }
+  [data-theme="crt"] .scada-panel {
+    border: 1px solid #7A5200;
+  }
+  .panel-hdr {
+    background: var(--bg-hdr-bar);
+    border-bottom: 1px solid var(--bevel-lo);
+    padding: 3px 7px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-hdr);
+    flex-wrap: wrap;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  [data-theme="crt"] .panel-hdr {
+    background: #090704;
+    color: #D48B00;
+    border-bottom: 1px solid #D48B00;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+  .panel-hdr-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .panel-hdr-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-hdr-sub);
+    white-space: nowrap;
+  }
+  .panel-hdr-tag.hdr-st-off { color: #E4E9F0; }
+  .panel-hdr-tag.hdr-st-ok { color: #9AE6B4; }
+  .panel-hdr-tag.hdr-st-warn { color: #F7C948; }
+  .panel-hdr-tag.hdr-st-maint { color: #DEC2FF; }
+  [data-theme="crt"] .panel-hdr .panel-hdr-tag {
+    color: #D48B00 !important;
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+  [data-theme="crt"] .panel-hdr .panel-hdr-tag.hdr-st-off {
+    color: #996500 !important;
+  }
+  .panel-body {
+    padding: 6px 8px;
+    min-width: 0;
+  }
+
+  /* PANNELLO P&ID DOCKED + ISOLAMENTO COMPLETO */
+  .pid-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+  [data-theme="crt"] .pid-panel {
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+  .pid-wrap {
     --bg-app: #000408;
     --bg-panel: #01060b;
     --bg-card: #020911;
     --bg-canvas: #000408;
-    --bg-header: #000408;
-    --bg-tabs: #000408;
     --accent-cyan: #67d8eb;
     --border-strong: #1e576b;
     --border-soft: #0c222d;
-    --grid-dot: rgba(103, 216, 235, 0.06);
     --text-main: #eef6fc;
     --text-muted: #5e8fa3;
-    --text-header: #67d8eb;
     --pipe-idle: #243b49;
     --pipe-white: #eef6fc;
     --pipe-hot: #fb7185;
@@ -37,8 +1025,6 @@
     --gc-active: #67d8eb;
     --gc-amber: #f59e0b;
     --gc-red: #ef4444;
-    --term-bg: #000408;
-    --term-row-border: rgba(17, 42, 56, 0.55);
     --vessel-a: #020911;
     --vessel-b: #06131f;
     --vessel-stroke: #eef6fc;
@@ -48,634 +1034,741 @@
     --gas-bg: #040d17;
     --gas-dot: #8ec5db;
     --tag-bg: rgba(0, 4, 8, 0.92);
-    --ok: #22c55e;
-    --ok-bg: rgba(34, 197, 94, 0.12);
     --warn: #facc15;
     --warn-bg: rgba(250, 204, 21, 0.12);
-    --crit: #ef4444;
-    --crit-bg: rgba(239, 68, 68, 0.16);
-    --info: #67d8eb;
-    --info-bg: rgba(103, 216, 235, 0.12);
     --maint: #c084fc;
-    --maint-bg: rgba(192, 132, 252, 0.14);
-    --shadow: none;
-  }
-
-  [data-theme="hmi-light"] {
-    --bg-app: #d5dce3;
-    --bg-panel: #e9eef3;
-    --bg-card: #f6f9fc;
-    --bg-canvas: #dfe6ed;
-    --bg-header: #08131c;
-    --bg-tabs: #cfd8e2;
-    --accent-cyan: #0369a1;
-    --border-strong: #7a8ea3;
-    --border-soft: #b0c0d0;
-    --grid-dot: rgba(15, 23, 42, 0.08);
-    --text-main: #0f172a;
-    --text-muted: #475569;
-    --text-header: #58d8e6;
-    --pipe-idle: #8b99ab;
-    --pipe-white: #1e293b;
-    --pipe-hot: #e11d48;
-    --pipe-hot-vivid: #ea580c;
-    --pipe-cold: #0284c7;
-    --pipe-steam: #ca8a04;
-    --pipe-cond: #0891b2;
-    --pipe-maint: #9333ea;
-    --gc-surface: #eef2f6;
-    --gc-border: #9fb0c0;
-    --gc-neutral: #1e293b;
-    --gc-dim: #64748b;
-    --gc-active: #0369a1;
-    --gc-amber: #b45309;
-    --gc-red: #dc2626;
-    --term-bg: #081018;
-    --term-row-border: rgba(30, 58, 82, 0.55);
-    --vessel-a: #e2e8f0;
-    --vessel-b: #f1f5f9;
-    --vessel-stroke: #1e293b;
-    --liquid: #2563eb;
-    --liquid-deep: #1d4ed8;
-    --foam: #0284c7;
-    --gas-bg: #cbd5e1;
-    --gas-dot: #475569;
-    --tag-bg: rgba(248, 250, 252, 0.94);
-    --ok: #15803d;
-    --ok-bg: #dcfce7;
-    --warn: #b45309;
-    --warn-bg: #fef3c7;
-    --crit: #dc2626;
-    --crit-bg: #fee2e2;
-    --info: #0369a1;
-    --info-bg: #e0f2fe;
-    --maint: #7e22ce;
-    --maint-bg: #f3e8ff;
-    --shadow: none;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: "Share Tech Mono", "Cascadia Mono", "Consolas", monospace;
-    font-weight: 400;
-    background: var(--bg-app);
-    color: var(--text-main);
-    font-size: 13px;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.45px;
-  }
-  .mono { font-family: "Share Tech Mono", "Cascadia Mono", "Consolas", monospace; font-variant-numeric: tabular-nums; }
-
-  /* TOP CONTROL BAR (MINIMAL MFD STYLE) */
-  .topbar {
-    background: var(--bg-header);
-    color: var(--gc-neutral);
-    padding: 5px 14px;
+    flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    border-bottom: 1px solid var(--border-strong);
-    flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 400; color: var(--gc-neutral); }
-  .brand-logo {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: transparent;
-    color: var(--accent-cyan);
-    border: 1px solid var(--border-strong);
-    padding: 2px 9px; border-radius: 0;
-    font-size: 12px; letter-spacing: 1.4px; font-weight: 400;
-    text-transform: uppercase;
-  }
-  .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 2px 8px; border-radius: 0; font-size: 11px; font-weight: 400;
-    border: 1px solid var(--gc-border); letter-spacing: 0.6px; text-transform: uppercase;
-  }
-  .pill-nom { background: var(--gc-surface); color: #cbd5e1; border-color: var(--gc-border); }
-  .pill-ok { background: var(--gc-surface); color: #cbd5e1; border-color: var(--gc-border); }
-  .pill-warn { background: rgba(245,158,11,0.14); color: #fbbf24; border-color: var(--gc-amber); }
-  .pill-crit { background: rgba(239,68,68,0.20); color: #fca5a5; border-color: var(--gc-red); }
-  .pill-info { background: var(--gc-surface); color: var(--gc-active); border-color: var(--gc-border); }
-  .pill-dim { background: var(--gc-surface); color: var(--gc-dim); border-color: var(--gc-border); }
-
-  .ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .btn {
-    font-family: inherit;
-    background: transparent; color: var(--text-muted);
-    border: 1px solid var(--border-strong); padding: 4px 10px; border-radius: 0;
-    font-size: 11.5px; font-weight: 400; cursor: pointer; letter-spacing: 0.6px;
-    text-transform: uppercase;
-    transition: background 0.12s, border-color 0.12s, color 0.12s;
-  }
-  .btn:hover { background: #07131e; border-color: var(--accent-cyan); color: #eef6fc; }
-  .btn:active { transform: translateY(1px); }
-  .btn.active-maint { background: #2e074f; border-color: #c084fc; color: #f3e8ff; }
-  .btn.active-shutdown { background: #451a03; border-color: #f59e0b; color: #fef3c7; }
-  .btn.active-startup { background: #082f49; border-color: var(--accent-cyan); color: var(--accent-cyan); }
-  .btn.active-event {
-    background: rgba(103,216,235,0.10) !important;
-    border-color: var(--accent-cyan) !important;
-    color: var(--accent-cyan) !important;
-    box-shadow: none;
-  }
-  .btn.active-link {
-    background: rgba(103,216,235,0.10) !important;
-    border-color: var(--accent-cyan) !important;
-    color: var(--accent-cyan) !important;
-    box-shadow: none;
-  }
-  .event-banner {
-    display: none;
-    background: rgba(125,211,252,0.08);
-    border: 1px solid var(--gc-active);
-    border-left: 4px solid var(--gc-active);
-    color: var(--text-main);
-    padding: 6px 12px;
-    border-radius: 2px;
-    font-size: 12px;
-    font-weight: 500;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .event-banner.show { display: flex; }
-  .btn-danger { background: #050a0f; border-color: #223240; color: #94a3b8; }
-  .btn-danger:hover { background: #7f1d1d; border-color: var(--gc-red); color: #fff; }
-
-  /* ANNUNCIATOR BAR — DARK COCKPIT (UNLIT NOMINAL, LIGHTS ON ABNORMAL ONLY) */
-  .annunciator {
-    background: var(--bg-panel);
-    border-bottom: 1px solid var(--gc-border);
-    padding: 4px 14px;
-    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
-  }
-  .ann-label {
-    font-size: 10px; font-weight: 500; color: var(--gc-dim);
-    letter-spacing: 1.4px; margin-right: 4px; text-transform: uppercase;
-  }
-  .tile {
-    padding: 2px 9px; border-radius: 0; font-size: 11px; font-weight: 400;
-    letter-spacing: 0.7px; border: 1px solid var(--gc-border);
-    min-width: 82px; text-align: center; text-transform: uppercase;
-  }
-  .tile-nom { background: var(--gc-surface); color: var(--gc-dim); border-color: var(--gc-border); font-weight: 400; }
-  .tile-ok { background: var(--gc-surface); color: var(--gc-dim); border-color: var(--gc-border); font-weight: 400; }
-  .tile-mode { background: rgba(103,216,235,0.08); color: var(--gc-active); border-color: var(--gc-active); font-weight: 400; }
-  .tile-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); font-weight: 400; }
-  .tile-crit { background: var(--crit); color: #fff; border-color: #fca5a5; font-weight: 400; animation: pulse-crit 1.1s infinite; }
-  .tile-info { background: var(--gc-surface); color: var(--gc-neutral); border-color: var(--gc-border); }
-  .tile-dim { background: var(--gc-surface); color: var(--gc-dim); border-color: var(--gc-border); }
-
-  @keyframes pulse-crit {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
-    50% { box-shadow: 0 0 8px 1px rgba(239,68,68,0.8); }
-  }
-
-  /* WORKSPACE */
-  .workspace {
-    flex: 1; overflow-y: auto; padding: 8px 12px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .view-section { display: none; flex-direction: column; gap: 8px; }
-  .view-section.active { display: flex; }
-
-  /* EXECUTIVE KPI STRIP (GLASS COCKPIT) */
-  .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 7px;
-  }
-  @media (max-width: 1200px) { .kpi-strip { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 720px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-  .kpi-card {
-    background: var(--bg-panel);
-    border: 1px solid var(--gc-border);
-    border-top: 2px solid var(--gc-border);
-    border-radius: 2px;
-    padding: 6px 10px;
-    display: flex; flex-direction: column; gap: 2px;
-  }
-  .kpi-card.nom .kpi-val { color: var(--text-main); }
-  .kpi-card.ok .kpi-val { color: var(--text-main); }
-  .kpi-card.warn { border-top-color: var(--warn); background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.35); }
-  .kpi-card.warn .kpi-val { color: var(--warn); }
-  .kpi-card.crit { border-top-color: var(--crit); background: rgba(239,68,68,0.09); border-color: rgba(239,68,68,0.45); }
-  .kpi-card.crit .kpi-val { color: var(--crit); }
-  .kpi-card.info .kpi-val { color: var(--gc-neutral); }
-  .kpi-card.off { opacity: 0.62; color: var(--gc-dim); }
-  .kpi-card.off .kpi-val { color: var(--gc-dim); }
-  .kpi-lbl { font-size: 10px; font-weight: 500; letter-spacing: 0.9px; color: var(--gc-dim); text-transform: uppercase; }
-  .kpi-val { font-size: 17px; font-weight: 500; letter-spacing: 0.2px; }
-  .kpi-sub { font-size: 10.5px; color: var(--gc-dim); display: flex; justify-content: space-between; gap: 6px; }
-
-  .scada-panel {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-soft);
-    border-radius: 0;
+    justify-content: center;
     overflow: hidden;
-  }
-  .panel-hdr {
-    background: transparent;
-    border-bottom: 1px solid var(--border-strong);
-    padding: 5px 10px 4px;
-    font-size: 12.5px; font-weight: 400; letter-spacing: 1.5px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    color: var(--accent-cyan); text-transform: uppercase; flex-wrap: wrap;
-  }
-  .panel-hdr-tag {
-    font-size: 11px; font-weight: 400; color: var(--text-muted);
-    background: transparent; border: none;
-    padding: 0; border-radius: 0; white-space: nowrap;
-  }
-  .panel-body { padding: 9px 12px; }
-
-  /* P&ID CANVAS — WIDESCREEN EDGE-TO-EDGE */
-  .pid-wrap {
     background: var(--bg-canvas);
-    padding: 4px 6px;
+    padding: 4px;
+    margin: 4px;
+    border-top: 3px solid var(--pid-sunk-tl);
+    border-left: 3px solid var(--pid-sunk-tl);
+    border-bottom: 3px solid var(--pid-sunk-br);
+    border-right: 3px solid var(--pid-sunk-br);
     position: relative;
   }
-  .pid-svg { width: 100%; height: auto; display: block; max-height: 66vh; }
-  .view-full .pid-svg { max-height: calc(100vh - 134px); }
+  [data-theme="crt"] .pid-wrap {
+    margin: 3px;
+    border: 1px solid #7A5200;
+  }
+  .pid-svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    display: block;
+  }
+  .pid-wrap svg text {
+    font-family: "Share Tech Mono", "Cascadia Mono", "Consolas", monospace;
+    font-weight: 400;
+  }
 
   .svg-clickable { cursor: pointer; transition: filter 0.12s; }
   .svg-clickable:hover { filter: brightness(1.09); }
-  .svg-text-main { fill: var(--text-main); font-family: "Share Tech Mono", "Cascadia Mono", "Consolas", monospace; font-weight: 400; }
-  .svg-text-muted { fill: var(--text-muted); font-family: "Share Tech Mono", "Cascadia Mono", "Consolas", monospace; font-weight: 400; }
-  svg text { font-family: "Share Tech Mono", "Cascadia Mono", "Consolas", monospace; font-weight: 400; }
+  .svg-text-main { fill: var(--text-main); font-family: var(--font-mono); font-weight: 400; }
+  .svg-text-muted { fill: var(--text-muted); font-family: var(--font-mono); font-weight: 400; }
   .svg-box { fill: var(--bg-card); stroke: var(--border-strong); stroke-width: 1; }
   .svg-vessel { fill: var(--bg-canvas); stroke: var(--vessel-stroke); stroke-width: 1.8; }
-  .flash-crit { animation: pulse-crit 0.9s infinite; }
+  .flash-crit { animation: flash-tile 0.9s steps(1, end) infinite; }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .grid-console { display: grid; grid-template-columns: 1.48fr 1fr; gap: 8px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  @media (max-width: 1120px) { .grid-2, .grid-console, .grid-3 { grid-template-columns: 1fr; } }
+  /* GRIGLIE */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-width: 0; }
+  @media (max-width: 1120px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-  /* TERMINAL CHECKLIST (CRT / MONOSPACE) */
-  .terminal-panel {
-    background: var(--term-bg);
-    border: 1px solid var(--gc-border);
-  }
-  .terminal-panel .panel-hdr {
-    background: #04090e;
-    color: #94a3b8;
-    border-bottom: 1px solid var(--gc-border);
-  }
-  .term-body {
-    background:
-      repeating-linear-gradient(0deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 3px),
-      var(--term-bg);
-    padding: 8px 12px;
-    color: #cbd5e1;
-    font-size: 12px;
-    line-height: 1.5;
+  /* CHECKLIST OPERATIVA — VERA TABELLA SCADA */
+  .checklist-panel {
+    flex: 0 0 auto;
+    max-height: 27vh;
+    min-height: 118px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    border-top: 2px solid var(--border-strong);
   }
-  .term-line {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 3px 6px;
-    border-bottom: 1px solid var(--term-row-border);
+  [data-theme="crt"] .checklist-panel {
+    border-top: 2px solid #D48B00;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
   }
-  .term-line:last-of-type { border-bottom: none; }
-  .term-idx { color: #475569; min-width: 22px; flex-shrink: 0; font-size: 11px; }
-  .term-tag { min-width: 72px; flex-shrink: 0; font-size: 11px; font-weight: 500; letter-spacing: 0.5px; }
-  .term-cmd { flex: 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px; line-height: 1.55; }
-  .term-cmd-box {
-    display: inline-block;
-    padding: 1px 7px;
-    border: 1px solid #334155;
-    background: rgba(15, 23, 42, 0.78);
-    color: #f8fafc;
-    font-weight: 500;
-    border-radius: 1px;
-    letter-spacing: 0.2px;
+  .checklist-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--bg-field);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
   }
-  .term-sep { color: #475569; margin: 0 6px; }
-  .term-detail { color: #94a3b8; }
-  .term-nom { color: #94a3b8; }
-  .term-nom .term-tag { color: #64748b; }
-  .term-done { color: #64748b; opacity: 0.78; }
-  .term-done .term-tag { color: #475569; }
-  .term-done .term-cmd-box { border-color: #1e293b; background: rgba(15, 23, 42, 0.4); color: #64748b; }
-  .term-mpc { color: #eaf6fa; }
-  .term-mpc .term-tag { color: #7dd3fc; }
-  .term-mpc .term-cmd-box { border-color: #38bdf8; background: rgba(56, 189, 248, 0.10); color: #f8fafc; }
-  .term-wait, .term-stab { color: #fbbf24; background: rgba(245,158,11,0.05); }
-  .term-wait .term-tag, .term-stab .term-tag { color: #f59e0b; }
-  .term-wait .term-cmd-box, .term-stab .term-cmd-box { border-color: #f59e0b; background: rgba(245,158,11,0.12); color: #fef3c7; }
-  .term-emerg { color: #fca5a5; background: rgba(239,68,68,0.10); }
-  .term-emerg .term-tag { color: #ef4444; font-weight: 600; }
-  .term-emerg .term-cmd-box { border-color: #ef4444; background: rgba(239,68,68,0.18); color: #ffffff; font-weight: 600; }
-  .term-manut { color: #d8b4fe; }
-  .term-manut .term-tag { color: #c084fc; }
-  .term-manut .term-cmd-box { border-color: #c084fc; background: rgba(192,132,252,0.10); color: #f3e8ff; }
-  .term-effic { color: #cbd5e1; }
-  .term-effic .term-tag { color: #94a3b8; }
-  .term-effic .term-cmd-box { border-color: #475569; background: rgba(71,85,105,0.14); color: #e2e8f0; }
-  .term-align { color: #fde68a; background: rgba(245,158,11,0.06); }
-  .term-align .term-tag { color: #f59e0b; font-weight: 600; }
-  .term-align .term-cmd-box { border-color: #f59e0b; background: rgba(245,158,11,0.14); color: #fef3c7; font-weight: 600; }
-  .term-link { color: #86efac; background: rgba(34,197,94,0.06); }
-  .term-link .term-tag { color: #22c55e; font-weight: 600; }
-  .term-link .term-cmd-box { border-color: #22c55e; background: rgba(34,197,94,0.15); color: #dcfce7; font-weight: 600; }
+  [data-theme="crt"] .checklist-scroll {
+    border: none;
+  }
+  .chk-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    background: var(--bg-field);
+  }
+  .chk-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-th);
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-strong);
+    border-right: 1px solid var(--grid-line);
+    padding: 3px 7px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  [data-theme="crt"] .chk-table thead th {
+    border-bottom: 1px solid #D48B00;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+  .chk-table tbody tr {
+    height: 23px;
+    background: var(--bg-field);
+  }
+  .chk-table tbody tr:nth-child(even) {
+    background: var(--row-alt);
+  }
+  .chk-table tbody td {
+    padding: 2px 7px;
+    border-bottom: 1px solid var(--grid-line);
+    border-right: 1px solid var(--grid-line);
+    vertical-align: middle;
+    line-height: 1.25;
+  }
+  .chk-table th:last-child,
+  .chk-table td:last-child {
+    border-right: none;
+  }
+  .chk-col-num {
+    width: 34px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .chk-col-st {
+    width: 96px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-left: 3px solid transparent;
+  }
+  .chk-col-act {
+    width: 32%;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .chk-col-det {
+    color: var(--text-muted);
+  }
 
-  /* DEDICATED CONTROLS & MODES VIEW */
-  .ctrl-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px;
+  .chk-table tr.chk-emerg .chk-col-st { color: var(--crit); border-left-color: var(--crit-solid); }
+  .chk-table tr.chk-stab .chk-col-st,
+  .chk-table tr.chk-wait .chk-col-st,
+  .chk-table tr.chk-align .chk-col-st { color: var(--warn); border-left-color: var(--warn-solid); }
+  .chk-table tr.chk-link .chk-col-st { color: var(--ok); border-left-color: var(--ok-solid); }
+  .chk-table tr.chk-mpc .chk-col-st { color: var(--info); border-left-color: var(--info); }
+  .chk-table tr.chk-manut .chk-col-st { color: var(--maint); border-left-color: var(--maint-solid); }
+  .chk-table tr.chk-done { opacity: 0.65; }
+  .chk-table tr.chk-done .chk-col-st { color: var(--text-dim); border-left-color: var(--grid-line); }
+  .chk-table tr.chk-nom .chk-col-st,
+  .chk-table tr.chk-effic .chk-col-st { color: var(--text-muted); border-left-color: var(--grid-line); }
+
+  [data-theme="crt"] .chk-table tr.chk-emerg .chk-col-st { color: #E05226; border-left-color: #E05226; }
+  [data-theme="crt"] .chk-table tr.chk-mpc .chk-col-st { color: #D48B00; border-left-color: #D48B00; }
+
+  .chk-statusbar {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 8px;
+    background: var(--bg-chrome);
+    border-top: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    white-space: nowrap;
   }
-  .ctrl-row:last-child { border-bottom: none; }
-  .ctrl-meta { display: flex; flex-direction: column; gap: 2px; }
-  .ctrl-meta small { color: var(--text-muted); font-size: 11px; }
-  .mode-badge-btn {
-    cursor: pointer; background: rgba(125,211,252,0.08); color: var(--gc-active);
-    border: 1px solid var(--gc-active); padding: 2px 7px; border-radius: 2px;
-    font-family: inherit; font-size: 10.5px; font-weight: 500; text-transform: uppercase;
+  [data-theme="crt"] .chk-statusbar {
+    background: #090704;
+    border-top: 1px solid #7A5200;
+    color: #7A5200;
+    text-transform: uppercase;
   }
-  .mode-badge-btn.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
-  .mode-badge-btn.maint { background: var(--maint-bg); color: var(--maint); border-color: var(--maint); }
-  .term-prompt {
-    display: flex; align-items: center; gap: 6px;
-    padding: 4px 6px 1px; color: #64748b; font-size: 11.5px;
+
+  /* TABELLA COMPATTA COMANDI & PROCEDURE */
+  .ctrl-table-wrap {
+    padding: 0;
+    background: var(--bg-field);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
   }
-  .term-cursor {
-    display: inline-block; width: 7px; height: 12px;
-    background: #94a3b8; vertical-align: middle;
-    animation: term-blink 1.05s steps(1, end) infinite;
+  [data-theme="crt"] .ctrl-table-wrap {
+    border: none;
   }
-  @keyframes term-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .ctrl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .ctrl-table tr {
+    border-bottom: 1px solid var(--grid-line);
+    background: var(--bg-field);
+  }
+  .ctrl-table tr:nth-child(even) { background: var(--row-alt); }
+  .ctrl-table tr:last-child { border-bottom: none; }
+  .ctrl-table td {
+    padding: 4px 8px;
+    vertical-align: middle;
+  }
+  .ctrl-table .col-id {
+    width: 64px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+    border-right: 1px solid var(--grid-line);
+  }
+  [data-theme="crt"] .ctrl-table .col-id { color: #D48B00; }
+  .ctrl-table .col-desc { line-height: 1.25; min-width: 0; }
+  .ctrl-title { display: block; font-weight: 600; font-size: 11.5px; color: var(--text-main); }
+  .ctrl-sub { display: block; font-size: 11px; color: var(--text-muted); }
+  .ctrl-table .col-act { width: 1%; white-space: nowrap; text-align: right; }
 
   .badge {
-    display: inline-block; padding: 1px 7px; border-radius: 0;
-    font-size: 10.5px; font-weight: 400; letter-spacing: 0.7px;
-    white-space: nowrap; flex-shrink: 0; margin-top: 1px; text-transform: uppercase;
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
-  .b-emerg { background: var(--crit); color: #fff; }
-  .b-stab { background: var(--warn); color: #050a0f; }
-  .b-mpc { background: var(--gc-surface); color: var(--gc-active); border: 1px solid var(--gc-active); }
-  .b-wait { background: #78350f; color: #fef3c7; border: 1px solid var(--warn); }
-  .b-manut { background: var(--maint); color: #050a0f; }
-  .b-effic { background: var(--gc-surface); color: var(--gc-neutral); border: 1px solid var(--gc-border); }
-  .b-ok { background: var(--gc-surface); color: var(--gc-dim); border: 1px solid var(--gc-border); }
+  .b-emerg { background: var(--crit-solid); color: var(--crit-fg); }
+  .b-stab { background: var(--warn-solid); color: var(--warn-fg); }
+  .b-mpc { background: var(--bg-hdr-bar); color: var(--text-hdr); }
+  [data-theme="crt"] .b-mpc { background: #090704; color: #D48B00; border: 1px solid #D48B00; }
+  .b-wait { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-solid); }
+  .b-manut { background: var(--maint-solid); color: var(--maint-fg); }
+  .b-effic { background: var(--bg-tile-off); color: var(--text-muted); border: 1px solid var(--border-soft); }
+  .b-ok { background: var(--ok-solid); color: var(--ok-fg); }
+  .b-alarm-inv { background: var(--crit-solid); color: var(--crit-fg); }
+  [data-theme="crt"] .b-alarm-inv { background: transparent; color: #E05226; padding: 0; }
 
-  /* DIGITAL TWIN TABLE */
-  .twin-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
+  /* TABELLE, BARRE, MPC, PROCEDURE */
+  .twin-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; background: var(--bg-field); }
   .twin-tbl th {
-    text-align: left; font-size: 10.5px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.8px;
-    color: var(--accent-cyan); padding: 4px 6px; border-bottom: 1px solid var(--border-strong);
+    text-align: left;
+    background: var(--bg-th);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-main);
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--border-strong);
+    border-right: 1px solid var(--grid-line);
   }
-  .twin-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--border-soft); }
+  .twin-tbl td {
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--grid-line);
+    border-right: 1px solid var(--grid-line);
+  }
+  .twin-tbl tr:nth-child(even) td { background: var(--row-alt); }
+  .twin-tbl th:last-child, .twin-tbl td:last-child { border-right: none; }
   .twin-tbl tr:last-child td { border-bottom: none; }
-  .twin-best { color: var(--gc-active); font-weight: 500; }
+  .twin-best { color: var(--ok); font-weight: 700; }
 
   .cmd-chip {
     display: inline;
-    background: rgba(103,216,235,0.08);
+    background: var(--bg-field);
     color: var(--text-main);
     border: 1px solid var(--border-strong);
-    border-radius: 0;
     padding: 0 4px;
-    font-family: "Share Tech Mono", "Cascadia Mono", "Consolas", monospace;
-    font-weight: 400;
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
   }
 
-  /* MPC CARD */
   .mpc-move {
-    background: var(--bg-card);
+    background: var(--bg-field);
     border: 1px solid var(--border-strong);
-    border-left: 3px solid var(--accent-cyan);
-    border-radius: 2px;
-    padding: 8px 11px;
-    font-weight: 700; font-size: 13px; margin-bottom: 8px;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    border-left: 3px solid var(--info);
+    padding: 5px 9px;
+    font-weight: 600;
+    font-size: 11.5px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
-  .mpc-move.recovery { border-color: var(--warn); border-left-color: var(--warn); }
-  .mpc-move.hold { border-color: var(--ok); border-left-color: var(--ok); }
-  .mpc-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-  .mpc-col {
-    background: var(--bg-card); border: 1px solid var(--border-soft);
-    border-radius: 2px; padding: 7px 10px; font-size: 12px; line-height: 1.5;
-  }
-  .mpc-col.best { border-color: var(--ok); background: var(--ok-bg); }
+  .mpc-move.recovery { border-left-color: var(--warn-solid); }
+  .mpc-move.hold { border-left-color: var(--ok-solid); }
   .mpc-nn {
-    font-size: 11.5px; color: var(--text-muted);
-    background: var(--bg-card); border: 1px solid var(--border-soft);
-    padding: 6px 10px; border-radius: 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-field);
+    border: 1px solid var(--border-soft);
+    padding: 5px 8px;
+    margin-top: 6px;
   }
 
-  .alarm-strip {
-    background: #7f1d1d;
-    border: 1px solid #ef4444;
-    color: #fff; padding: 5px 12px; border-radius: 2px;
-    font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 10px;
-    text-transform: uppercase; letter-spacing: 0.4px;
-  }
-  .p1-banner {
-    background: var(--crit-bg); border: 1px solid var(--crit);
-    border-left: 4px solid var(--crit); padding: 6px 12px; border-radius: 2px;
-    display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;
-  }
-  .p1-banner.warn { background: var(--warn-bg); border-color: var(--warn); }
-
-  /* DETAIL GAUGES & SG 3-BAR BALANCE DISPLAY */
   .kv-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 4px 0; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; gap: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+    border-bottom: 1px solid var(--grid-line);
+    font-size: 11.5px;
+    gap: 8px;
   }
   .kv-row:last-child { border-bottom: none; }
   .bar-track {
-    width: 104px; height: 9px; background: var(--bg-canvas);
-    border: 1px solid var(--border-strong); border-radius: 1px; position: relative; overflow: hidden;
+    width: 100px;
+    height: 9px;
+    background: var(--bg-inset);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
   }
-  .bar-fill { height: 100%; transition: width 0.25s; }
+  [data-theme="crt"] .bar-track { border: 1px solid #7A5200; }
+  .bar-fill { height: 100%; transition: width 0.2s; }
   .bar-tgt { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text-main); }
 
   .sg-bal-box {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-top: 8px; padding: 7px 10px; border-radius: 2px;
-    background: var(--bg-canvas); border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 5px 7px;
+    background: var(--bg-field);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
   }
-  .sg-bal-box.ok { border-color: var(--ok); }
-  .sg-bal-box.bad { border-color: var(--crit); }
+  .sg-bal-box.ok { border-color: var(--ok-solid); }
+  .sg-bal-box.bad { border-color: var(--crit-solid); }
+  [data-theme="crt"] .sg-bal-box { border: 1px solid #7A5200; }
 
-  /* STEPS */
   .step-row {
-    display: flex; align-items: flex-start; gap: 9px;
-    padding: 6px 10px; border-radius: 2px; background: var(--bg-card);
-    border: 1px solid var(--border-soft); margin-bottom: 5px; font-size: 12.5px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4px 7px;
+    background: var(--bg-field);
+    border: 1px solid var(--grid-line);
+    margin-bottom: 3px;
+    font-size: 11.5px;
   }
-  .step-row.done { opacity: 0.65; }
-  .step-row.next { border-color: var(--warn); background: var(--warn-bg); font-weight: 700; }
+  .step-row.done { opacity: 0.62; }
+  .step-row.next { border-color: var(--warn-solid); background: var(--warn-bg); font-weight: 600; }
+  .proc-comp-box {
+    margin-bottom: 6px;
+    padding: 5px 8px;
+    background: var(--info-bg);
+    border: 1px solid var(--border-strong);
+  }
+  #view-maint > .grid-2 { flex-shrink: 0; }
+  #maint-procedures {
+    flex: 1;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #maint-procedures > .scada-panel:last-child {
+    flex: 1;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+  }
+  .proc-panel-fill {
+    flex: 1;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+  }
+  .proc-recessed {
+    flex: 1;
+    min-height: 80px;
+    overflow-y: auto;
+    background: var(--bg-field);
+    margin: 5px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+  }
+  [data-theme="crt"] .proc-recessed {
+    border: 1px solid #5A3C00;
+  }
 
-  /* BOTTOM MFD PAGE BAR (VESSEL  REACT  ASSY  POWER STYLE) */
+  /* BARRA DI NAVIGAZIONE IN BASSO */
   .bottombar {
-    background: var(--bg-header);
-    border-top: 1px solid var(--border-strong);
-    padding: 5px 14px;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; flex-wrap: wrap;
+    background: var(--bg-tabs);
+    border-top: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
   }
-  .nav-tabs { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  [data-theme="crt"] .bottombar {
+    border-top: 3px double #D48B00;
+    border-bottom: none;
+    padding: 4px 8px;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
   .nav-tab {
-    font-family: inherit;
-    background: transparent; color: var(--text-muted);
-    border: none; border-bottom: 2px solid transparent;
-    padding: 4px 4px;
-    font-size: 12.5px; font-weight: 400; letter-spacing: 1.3px; cursor: pointer;
-    text-transform: uppercase;
-    transition: color 0.12s, border-color 0.12s;
+    font-family: var(--font-ui);
+    background: var(--bg-btn);
+    color: var(--text-main);
+    border-top: 1px solid var(--bevel-hi);
+    border-left: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    border-right: 1px solid var(--bevel-lo);
+    box-shadow: 0 0 0 1px var(--bevel-frame);
+    border-radius: 0;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .nav-tab:hover { color: var(--text-main); }
-  .nav-tab.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); }
-  .legend { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; text-transform: uppercase; }
-  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 1px; margin-right: 4px; vertical-align: middle; }
+  .nav-tab:hover { background: var(--bg-btn-hover); }
+  .nav-tab.active {
+    background: var(--bg-field);
+    color: var(--text-main);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+    font-weight: 700;
+  }
+  [data-theme="crt"] .nav-tab {
+    font-family: var(--font-mono);
+    background: #090704;
+    color: #D48B00;
+    border: 1px solid #5A3C00;
+    box-shadow: none;
+    text-transform: uppercase;
+  }
+  [data-theme="crt"] .nav-tab:hover { border-color: #D48B00; background: #171106; }
+  [data-theme="crt"] .nav-tab.active {
+    background: #D48B00;
+    color: #090704;
+    border-color: #D48B00;
+    font-weight: 700;
+  }
 
-  /* FLOATING FACEPLATE */
+  .legend {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+  .dot-open { background: #E4E6EB; border: 1px solid #5E656E; }
+  .dot-part { background: #C98200; }
+  .dot-closed { background: #1B1F24; border: 1px solid #5E656E; }
+  .dot-alarm { background: #B82929; }
+  .dot-maint { background: #70489C; }
+  [data-theme="crt"] .dot-open { background: #D48B00; border-color: #D48B00; }
+  [data-theme="crt"] .dot-part { background: #7A5200; }
+  [data-theme="crt"] .dot-closed { background: #090704; border: 1px solid #7A5200; }
+  [data-theme="crt"] .dot-alarm { background: #E05226; }
+  [data-theme="crt"] .dot-maint { background: #D48B00; border: 1px dashed #090704; }
+
+  /* FACEPLATE FLOTTANTE */
   .faceplate {
-    position: fixed; top: 92px; right: 18px; width: 340px;
-    background: var(--bg-panel); border: 1.5px solid var(--accent-cyan);
-    border-radius: 2px; box-shadow: 0 10px 28px rgba(0,0,0,0.75);
-    z-index: 999; display: none; overflow: hidden;
+    position: fixed;
+    top: 78px;
+    right: 12px;
+    width: 330px;
+    max-width: calc(100vw - 20px);
+    background: var(--bg-panel);
+    border-top: 2px solid var(--bevel-hi);
+    border-left: 2px solid var(--bevel-hi);
+    border-bottom: 2px solid var(--bevel-lo);
+    border-right: 2px solid var(--bevel-lo);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    z-index: 999;
+    display: none;
+    overflow: hidden;
+  }
+  [data-theme="crt"] .faceplate {
+    border: 1px solid #D48B00;
+    box-shadow: none;
   }
   .faceplate.open { display: block; }
   .fp-hdr {
-    background: var(--bg-header); color: var(--accent-cyan); padding: 7px 12px;
-    border-bottom: 1px solid var(--accent-cyan);
-    font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
-    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg-hdr-bar);
+    color: var(--text-hdr);
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--bevel-lo);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  [data-theme="crt"] .fp-hdr {
+    background: #090704;
+    color: #D48B00;
+    border-bottom: 1px solid #D48B00;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
   }
   .fp-close {
-    background: #7f1d1d; color: #fff; border: 1px solid #ef4444; width: 22px; height: 22px;
-    border-radius: 2px; font-weight: 700; cursor: pointer;
+    background: var(--bg-btn);
+    color: var(--text-main);
+    border-top: 1px solid var(--bevel-hi);
+    border-left: 1px solid var(--bevel-hi);
+    border-bottom: 1px solid var(--bevel-lo);
+    border-right: 1px solid var(--bevel-lo);
+    width: 19px;
+    height: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
   }
-  .fp-body { padding: 8px 12px; max-height: 68vh; overflow-y: auto; }
+  .fp-body { padding: 6px 8px; max-height: 68vh; overflow-y: auto; background: var(--bg-field); }
 
-  .offline-overlay {
-    display: none; background: var(--crit-bg); border: 1.5px solid var(--crit);
-    padding: 10px 14px; border-radius: 2px; text-align: center; font-weight: 700;
+  /* TREND, MPC E SINCRONOSCOPIO */
+  .trend-svg {
+    width: 100%;
+    height: 165px;
+    display: block;
+    background: var(--bg-canvas);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
   }
-  .offline-overlay.show { display: block; }
-  .trend-svg { width: 100%; height: 165px; display: block; background: var(--bg-canvas); border: 1px solid var(--border-soft); border-radius: 2px; }
+  .viz-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: var(--bg-canvas);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+  }
+  [data-theme="crt"] .trend-svg,
+  [data-theme="crt"] .viz-svg {
+    border: 1px solid #5A3C00;
+  }
+  .sg-vbar-wrap { display: flex; gap: 8px; }
+  .sg-vbar-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .sg-vbar-track {
+    width: 18px;
+    height: 44px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .sg-vbar-val { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--text-main); }
+  .sg-vbar-lbl { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); }
+  .sync-card {
+    background: var(--bg-field);
+    border-top: 1px solid var(--bevel-lo);
+    border-left: 1px solid var(--bevel-lo);
+    border-bottom: 1px solid var(--bevel-hi);
+    border-right: 1px solid var(--bevel-hi);
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  [data-theme="crt"] .sync-card { border: 1px solid #5A3C00; }
+  .sync-meta { font-size: 11px; flex: 1; min-width: 0; line-height: 1.4; }
+  .sync-title { font-weight: 700; margin-bottom: 4px; }
+  .sync-center-track {
+    width: 82px;
+    height: 7px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-strong);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .sync-center-mid {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--text-muted);
+  }
+  .sync-center-pin {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    transform: translateX(-1.5px);
+  }
 </style>
 </head>
 <body>
 
-<!-- TOP SCADA BAR -->
+<!-- TOPBAR -->
 <div class="topbar">
   <div class="brand">
-    <span class="brand-logo">☢ SCADA-DCS // UNIT-1</span>
-    <span id="hdr-time" class="mono" style="font-size:12.5px;">G-- --:--</span>
-    <span id="hdr-speed" class="pill pill-nom">--</span>
-    <span id="hdr-opmode" class="pill pill-nom">OFFLINE</span>
-    <span id="hdr-online" class="pill pill-nom">CONNESSIONE...</span>
-    <span id="hdr-ver" class="mono" style="font-size:11px;opacity:0.65;"></span>
+    <span class="brand-logo">Unità 1 | DCS</span>
+    <span id="hdr-time" class="mono hdr-clock">G-- --:--</span>
+    <span id="hdr-speed" class="pill pill-dim">--</span>
+    <span id="hdr-opmode" class="pill pill-dim">--</span>
+    <span id="hdr-online" class="pill pill-dim">Connessione...</span>
+    <span id="hdr-ver" class="mono hdr-ver"></span>
   </div>
   <div class="ctrl-group">
-    <div id="hdr-active-modes" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"></div>
-    <button id="btn-nav-ctrl" class="btn" onclick="switchView('maint')">⚙ COMANDI</button>
+    <div id="hdr-active-modes" class="active-modes-group"></div>
+    <button id="btn-theme-hdr" class="btn" type="button" onclick="toggleTheme()" title="Cicla tema: DCS Chiaro / DCS Scuro / CRT Ambra">Tema: DCS Chiaro</button>
+    <button id="btn-nav-ctrl" class="btn has-led" type="button" onclick="switchView('maint')">Comandi</button>
   </div>
 </div>
 
-<!-- ISA-18.2 ANNUNCIATOR BAR -->
+<!-- ANNUNCIATOR BAR -->
 <div class="annunciator" id="annunciator-bar">
-  <span class="ann-label">ANNUNCIATOR</span>
-  <span class="tile tile-dim">IN ATTESA TELEMETRIA...</span>
+  <span class="ann-label">Annunciator</span>
+  <span class="tile tile-dim">In attesa telemetria</span>
 </div>
 
 <!-- WORKSPACE -->
 <div class="workspace">
-  <div id="offline-box" class="offline-overlay"></div>
-  <div id="event-banner" class="event-banner">
-    <span>⚡ <b>EVENTO MAX POWER ATTIVO</b> — Nessun limite di domanda: allarmi &gt;110% disattivati, MPC configurato per massimizzare i MW pagati in sicurezza (coppia &lt; 95%).</span>
-    <button class="btn" style="padding:2px 8px;" onclick="sendCtrl({action:'toggle_max_power'})">DISATTIVA</button>
+  <div id="offline-box" class="comm-banner state-crit" role="status" aria-live="polite">
+    <div class="comm-banner-row">
+      <span id="offline-tag" class="comm-tag">Allarme Comm</span>
+      <span id="offline-summary" class="comm-summary">Telemetria offline — localhost:8785</span>
+      <button id="btn-offline-details" class="btn btn-compact" type="button" style="display:none;" onclick="toggleErrorDetails()">Dettagli</button>
+    </div>
+    <pre id="offline-details" class="comm-details"></pre>
   </div>
-  <div id="autolink-banner" class="event-banner" style="border-color:var(--ok);background:rgba(34,197,94,0.12);color:var(--ok);">
-    <span>🔗 <b>LINK LOOP RIATTIVATO AUTOMATICAMENTE</b> — I loop operativi sono ora allineati. Conferma/premi i tasti <b>Link Pompe / MSCV / Bypass</b> in sala controllo!</span>
+  <div id="event-banner" class="event-banner">
+    <span><b>Evento Max Power attivo</b> — Nessun limite di domanda: allarmi &gt;110% disattivati, MPC configurato per massimizzare i MW in sicurezza (coppia &lt; 95%).</span>
+    <button class="btn btn-compact" type="button" onclick="sendCtrl({action:'toggle_max_power'})">Disattiva</button>
+  </div>
+  <div id="autolink-banner" class="event-banner banner-ok">
+    <span><b>Link Loop riattivato automaticamente</b> — I loop operativi sono allineati. Conferma i tasti <b>Link Pompe / MSCV / Bypass</b> in sala controllo.</span>
   </div>
   <div id="alarms-box" class="alarm-strip" style="display:none;"></div>
 
   <!-- VIEW 1: PLANCIA + P&ID -->
   <div id="view-main" class="view-section active">
-    <div class="scada-panel">
+    <div class="scada-panel pid-panel">
       <div class="panel-hdr">
-        <span>SINOTTICO P&amp;ID IMPIANTO PWR — CLICCA SU QUALSIASI UNITÀ PER IL FACEPLATE DETTAGLIATO</span>
-        <span id="pid-eff-badge" class="panel-hdr-tag mono"></span>
+        <span>P&amp;ID Impianto PWR — Unità 1</span>
+        <span id="pid-eff-badge" class="panel-hdr-tag mono">EFFICIENZA: --</span>
       </div>
       <div class="pid-wrap" id="pid-container-main"></div>
     </div>
 
-    <div class="scada-panel terminal-panel">
+    <div class="scada-panel checklist-panel">
       <div class="panel-hdr">
-        <span>SYS://UNIT-1/OP-CHECKLIST · TERMINALE OPERATIVO (MODELLO UNICO)</span>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span id="chk-pinn-tag" class="panel-hdr-tag mono">PINN --</span>
-          <span id="chk-count" class="panel-hdr-tag mono">0 CMD</span>
-          <button class="btn" style="padding:2px 8px;font-size:10px;" onclick="sendCtrl({action:'replan'})" title="Sblocca il piano bloccato e ricalcola subito">↻ RICALCOLA</button>
+        <span>Checklist Operativa</span>
+        <div class="panel-hdr-right">
+          <span id="chk-pinn-tag" class="panel-hdr-tag mono">WP-PINN: --</span>
+          <span id="chk-count" class="panel-hdr-tag mono">0 righe</span>
+          <button class="btn btn-compact" type="button" onclick="sendCtrl({action:'replan'})" title="Sblocca il piano bloccato e ricalcola">Ricalcola</button>
         </div>
       </div>
-      <div id="master-checklist" class="term-body mono"></div>
+      <div id="master-checklist" class="checklist-scroll"></div>
+      <div id="chk-statusbar" class="chk-statusbar mono"></div>
     </div>
   </div>
 
-  <!-- VIEW 2: FULLSCREEN P&ID (IMPIANTO COMPLETO INTEGRATO) -->
+  <!-- VIEW 2: FULLSCREEN P&ID -->
   <div id="view-full" class="view-section view-full">
     <div id="full-p1-banner" class="p1-banner" style="display:none;"></div>
-    <div class="scada-panel">
+    <div class="scada-panel pid-panel">
       <div class="panel-hdr">
-        <span>SINOTTICO P&amp;ID FULLSCREEN — IMPIANTO COMPLETO INTEGRATO (CORE · PZR · PCST · LOOP A/B/C · CONDENSER · EJECTOR · SWITCHYARD)</span>
-        <span class="panel-hdr-tag">Clicca su qualsiasi unità per Faceplate · Tutti i circuiti fisicamente collegati</span>
+        <span>P&amp;ID Completo — Unità 1</span>
+        <span class="panel-hdr-tag">Core · PZR · PCST · Loop A/B/C · Condenser · Switchyard</span>
       </div>
       <div class="pid-wrap" id="pid-container-full"></div>
     </div>
   </div>
 
-  <!-- VIEW 4: LOOP, SG BALANCE & SINCRONOSCOPIO -->
+  <!-- VIEW 3: LOOP, SG BALANCE & SINCRONOSCOPIO -->
   <div id="view-loops" class="view-section">
     <div id="loops-detail-grid" class="grid-3"></div>
     <div class="scada-panel">
       <div class="panel-hdr">
-        <span>SINCRONOSCOPIO &amp; PREPARAZIONE RETE</span>
+        <span>Sincronoscopio e Preparazione Rete</span>
         <span class="panel-hdr-tag mono">Target: 3060.0 RPM | 50.0 Hz | 22.0 kV</span>
       </div>
       <div class="panel-body" id="sync-panel"></div>
     </div>
   </div>
 
-  <!-- VIEW 5: TREND STORICO -->
+  <!-- VIEW 4: TREND STORICO & WP-PINN -->
   <div id="view-trends" class="view-section">
     <div class="grid-2">
       <div class="scada-panel">
-        <div class="panel-hdr"><span>CORE TEMP (°C) vs TARGET &amp; EBOLLIZIONE (Tsat)</span><span id="tr-core-val" class="panel-hdr-tag mono"></span></div>
+        <div class="panel-hdr"><span>Core Temp (°C) vs Target e Tsat</span><span id="tr-core-val" class="panel-hdr-tag mono">--</span></div>
         <div class="panel-body"><svg id="chart-core" class="trend-svg" viewBox="0 0 540 165"></svg></div>
       </div>
       <div class="scada-panel">
-        <div class="panel-hdr"><span>RETE: PRODUZIONE NETTA vs DOMANDA &amp; RESISTOR (MW)</span><span id="tr-grid-val" class="panel-hdr-tag mono"></span></div>
+        <div class="panel-hdr"><span>Rete: Produzione Netta vs Domanda e Resistor (MW)</span><span id="tr-grid-val" class="panel-hdr-tag mono">--</span></div>
         <div class="panel-body"><svg id="chart-grid" class="trend-svg" viewBox="0 0 540 165"></svg></div>
       </div>
       <div class="scada-panel">
-        <div class="panel-hdr"><span>PRESSIONE PRIMARIO (bar) &amp; BARRE DI CONTROLLO (%)</span><span id="tr-prz-val" class="panel-hdr-tag mono"></span></div>
+        <div class="panel-hdr"><span>Pressione Primario (bar) e Barre di Controllo (%)</span><span id="tr-prz-val" class="panel-hdr-tag mono">--</span></div>
         <div class="panel-body"><svg id="chart-prz" class="trend-svg" viewBox="0 0 540 165"></svg></div>
       </div>
       <div class="scada-panel">
-        <div class="panel-hdr"><span>PRESSIONI GENERATORI DI VAPORE SG A / B / C (bar)</span><span id="tr-stg-val" class="panel-hdr-tag mono"></span></div>
+        <div class="panel-hdr"><span>Pressioni Generatori di Vapore SG A / B / C (bar)</span><span id="tr-stg-val" class="panel-hdr-tag mono">--</span></div>
         <div class="panel-body"><svg id="chart-stg" class="trend-svg" viewBox="0 0 540 165"></svg></div>
       </div>
     </div>
     <div class="scada-panel">
       <div class="panel-hdr">
-        <span id="mpc-title">GEMELLO DIGITALE (+60s) &amp; PINN 80-80-40</span>
+        <span id="mpc-title">Gemello Digitale (+60s) e WP-PINN 80-80-40</span>
         <span id="mpc-mode-pill" class="panel-hdr-tag mono">NN --%</span>
       </div>
       <div class="panel-body" id="mpc-box"></div>
@@ -683,93 +1776,127 @@
     <div class="grid-2">
       <div class="scada-panel">
         <div class="panel-hdr">
-          <span>RETE NEURALE LIVE · WP-PINN 80-80-40 (32 → 10)</span>
-          <span id="nn-graph-tag" class="panel-hdr-tag mono">BLEND --%</span>
+          <span>Rete Neurale Live — WP-PINN 80-80-40 (32→10)</span>
+          <span id="nn-graph-tag" class="panel-hdr-tag mono">--</span>
         </div>
-        <div class="panel-body" id="nn-graph-box" style="padding:6px;"></div>
+        <div class="panel-body" id="nn-graph-box" style="padding:5px;"></div>
       </div>
       <div class="scada-panel">
         <div class="panel-hdr">
-          <span>RAGIONAMENTO MPC · COSTO HOLD vs PIANO &amp; CEM (480 PIANI)</span>
+          <span>Ragionamento MPC — Costo Hold vs Piano e CEM (480 piani)</span>
           <span id="mpc-reason-tag" class="panel-hdr-tag mono">--</span>
         </div>
-        <div class="panel-body" id="mpc-reason-box" style="padding:6px;"></div>
+        <div class="panel-body" id="mpc-reason-box" style="padding:5px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- VIEW 5: COMANDI, MODALITÀ & PROCEDURE -->
+  <!-- VIEW 5: COMANDI & PROCEDURE -->
   <div id="view-maint" class="view-section">
     <div class="grid-2">
       <div class="scada-panel">
-        <div class="panel-hdr"><span>01 · ISOLAMENTO &amp; MANUTENZIONE LOOP</span><span class="panel-hdr-tag mono">SELEZIONA CIRCUITO</span></div>
-        <div class="panel-body">
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>LOOP 1 (A)</b><small id="st-m1">Operativo · Allarmi attivi</small></div>
-            <button id="btn-m1" class="btn" onclick="sendCtrl({action:'toggle_maint',loop:1})">MANUT L1</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>LOOP 2 (B)</b><small id="st-m2">Operativo · Allarmi attivi</small></div>
-            <button id="btn-m2" class="btn" onclick="sendCtrl({action:'toggle_maint',loop:2})">MANUT L2</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>LOOP 3 (C)</b><small id="st-m3">Operativo · Allarmi attivi</small></div>
-            <button id="btn-m3" class="btn" onclick="sendCtrl({action:'toggle_maint',loop:3})">MANUT L3</button>
-          </div>
+        <div class="panel-hdr"><span>Isolamento e Manutenzione Loop</span><span class="panel-hdr-tag mono">Circuiti</span></div>
+        <div class="panel-body ctrl-table-wrap">
+          <table class="ctrl-table">
+            <tbody>
+              <tr>
+                <td class="col-id">L1 (A)</td>
+                <td class="col-desc"><span class="ctrl-title">Loop 1 (A)</span><span id="st-m1" class="ctrl-sub">Operativo — Allarmi attivi</span></td>
+                <td class="col-act"><button id="btn-m1" class="btn has-led" type="button" onclick="sendCtrl({action:'toggle_maint',loop:1})">Manut. L1</button></td>
+              </tr>
+              <tr>
+                <td class="col-id">L2 (B)</td>
+                <td class="col-desc"><span class="ctrl-title">Loop 2 (B)</span><span id="st-m2" class="ctrl-sub">Operativo — Allarmi attivi</span></td>
+                <td class="col-act"><button id="btn-m2" class="btn has-led" type="button" onclick="sendCtrl({action:'toggle_maint',loop:2})">Manut. L2</button></td>
+              </tr>
+              <tr>
+                <td class="col-id">L3 (C)</td>
+                <td class="col-desc"><span class="ctrl-title">Loop 3 (C)</span><span id="st-m3" class="ctrl-sub">Operativo — Allarmi attivi</span></td>
+                <td class="col-act"><button id="btn-m3" class="btn has-led" type="button" onclick="sendCtrl({action:'toggle_maint',loop:3})">Manut. L3</button></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
       <div class="scada-panel">
-        <div class="panel-hdr"><span>02 · MODALITÀ REATTORE (CORE)</span><span id="st-core-mode" class="panel-hdr-tag mono">AUTO</span></div>
-        <div class="panel-body">
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>MARCIA NORMALE (NORM)</b><small>Controllo continuo WP-PINN-MPC e protezione barre</small></div>
-            <button id="btn-norm" class="btn" onclick="sendCtrl({action:'core_mode',mode:'normal'})">NORMALE</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>SPEGNIMENTO CORE</b><small>Procedura guidata depressurizzazione e freddo sicuro</small></div>
-            <button id="btn-sd" class="btn" onclick="sendCtrl({action:'core_mode',mode:'shutdown'})">SPEGN. TOTALE</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>ACCENSIONE CORE</b><small>Procedura guidata riscaldamento e criticità controllata</small></div>
-            <button id="btn-su" class="btn" onclick="sendCtrl({action:'core_mode',mode:'startup'})">ACCENS. CORE</button>
-          </div>
+        <div class="panel-hdr"><span>Modalità Reattore (Core)</span><span id="st-core-mode" class="panel-hdr-tag mono">Auto</span></div>
+        <div class="panel-body ctrl-table-wrap">
+          <table class="ctrl-table">
+            <tbody>
+              <tr>
+                <td class="col-id">NORM</td>
+                <td class="col-desc"><span class="ctrl-title">Marcia Normale</span><span class="ctrl-sub">Controllo continuo WP-PINN-MPC e protezione barre</span></td>
+                <td class="col-act"><button id="btn-norm" class="btn has-led" type="button" onclick="sendCtrl({action:'core_mode',mode:'normal'})">Normale</button></td>
+              </tr>
+              <tr>
+                <td class="col-id">SHDN</td>
+                <td class="col-desc"><span class="ctrl-title">Spegnimento Core</span><span class="ctrl-sub">Depressurizzazione guidata e freddo sicuro</span></td>
+                <td class="col-act"><button id="btn-sd" class="btn has-led" type="button" onclick="sendCtrl({action:'core_mode',mode:'shutdown'})">Spegn. Totale</button></td>
+              </tr>
+              <tr>
+                <td class="col-id">STRT</td>
+                <td class="col-desc"><span class="ctrl-title">Accensione Core</span><span class="ctrl-sub">Riscaldamento guidato e criticità controllata</span></td>
+                <td class="col-act"><button id="btn-su" class="btn has-led" type="button" onclick="sendCtrl({action:'core_mode',mode:'startup'})">Accens. Core</button></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
       <div class="scada-panel">
-        <div class="panel-hdr"><span>03 · OTTIMIZZATORE WP-PINN-MPC &amp; LINK</span><span class="panel-hdr-tag mono">ORIZZONTE 60s</span></div>
-        <div class="panel-body">
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>EVENTO MAX POWER (NO DEMAND LIMIT)</b><small>Massimizza i MW pagati rispettando coppia &lt; 95% e limiti P/T</small></div>
-            <button id="btn-maxp" class="btn" onclick="sendCtrl({action:'toggle_max_power'})">⚡ MAX POWER: OFF</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>LINK LOOP SINCRONIZZATO</b><small>Ottimizza con target unico condiviso tra tutti i loop in marcia</small></div>
-            <button id="btn-link" class="btn" onclick="sendCtrl({action:'toggle_linked_loops'})">🔗 LINK LOOP: OFF</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>AUTO-LINK DOPO ALLINEAMENTO</b><small>Sospende Link durante riattivazione loop, poi riallinea i peer e riattiva Link in automatico</small></div>
-            <button id="btn-autolink" class="btn" onclick="sendCtrl({action:'toggle_auto_link'})">AUTO-LINK: ON</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>FORZA RICALCOLO PIANO</b><small>Sblocca la finestra di latching corrente e rigenera le manovre</small></div>
-            <button class="btn" onclick="sendCtrl({action:'replan'})">↻ RICALCOLA PIANO MPC</button>
-          </div>
+        <div class="panel-hdr"><span>Ottimizzatore WP-PINN-MPC e Link</span><span class="panel-hdr-tag mono">Orizzonte 60s</span></div>
+        <div class="panel-body ctrl-table-wrap">
+          <table class="ctrl-table">
+            <tbody>
+              <tr>
+                <td class="col-id">MAX-P</td>
+                <td class="col-desc"><span class="ctrl-title">Evento Max Power</span><span class="ctrl-sub">Nessun limite domanda; massimizza MW (coppia &lt; 95%)</span></td>
+                <td class="col-act"><button id="btn-maxp" class="btn has-led" type="button" onclick="sendCtrl({action:'toggle_max_power'})">Max Power: Off</button></td>
+              </tr>
+              <tr>
+                <td class="col-id">LINK</td>
+                <td class="col-desc"><span class="ctrl-title">Link Loop Sincronizzato</span><span class="ctrl-sub">Target unico condiviso tra i loop in marcia</span></td>
+                <td class="col-act"><button id="btn-link" class="btn has-led" type="button" onclick="sendCtrl({action:'toggle_linked_loops'})">Link Loop: Off</button></td>
+              </tr>
+              <tr>
+                <td class="col-id">AUTO</td>
+                <td class="col-desc"><span class="ctrl-title">Auto-Link dopo Allineamento</span><span class="ctrl-sub">Sospende in riavvio e riattiva Link a loop allineati</span></td>
+                <td class="col-act"><button id="btn-autolink" class="btn has-led" type="button" onclick="sendCtrl({action:'toggle_auto_link'})">Auto-Link: On</button></td>
+              </tr>
+              <tr>
+                <td class="col-id">PLAN</td>
+                <td class="col-desc"><span class="ctrl-title">Forza Ricalcolo Piano</span><span class="ctrl-sub">Sblocca latching corrente e rigenera le manovre</span></td>
+                <td class="col-act"><button class="btn" type="button" onclick="sendCtrl({action:'replan'})">Ricalcola MPC</button></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
       <div class="scada-panel">
-        <div class="panel-hdr"><span>04 · SISTEMA HMI &amp; PERSISTENZA MODELLI</span><span class="panel-hdr-tag mono">v4.0</span></div>
-        <div class="panel-body">
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>TEMA GRAFICO INTERFACCIA</b><small>Alterna MFD Scuro e tema chiaro ad alto contrasto</small></div>
-            <button id="btn-theme" class="btn" onclick="toggleTheme()">TEMA HMI CHIARO</button>
-          </div>
-          <div class="ctrl-row">
-            <div class="ctrl-meta"><b>SALVA &amp; ARRESTA SERVER SCADA</b><small>Salva i pesi neurali (nucleares_nn.npz) e i parametri fisici (nucleares_model.json)</small></div>
-            <button id="btn-stop" class="btn btn-danger" onclick="shutdownScada()">SALVA &amp; CHIUDI</button>
-          </div>
+        <div class="panel-hdr"><span>Sistema HMI e Persistenza</span><span class="panel-hdr-tag mono">v4.0</span></div>
+        <div class="panel-body ctrl-table-wrap">
+          <table class="ctrl-table">
+            <tbody>
+              <tr>
+                <td class="col-id">TEMA</td>
+                <td class="col-desc"><span class="ctrl-title">Tema Grafico Workstation</span><span class="ctrl-sub">Sincronizzato con il selettore in barra superiore</span></td>
+                <td class="col-act">
+                  <div class="btn-pair">
+                    <button id="btn-theme-light" class="btn has-led" type="button" onclick="setTheme('dcs-light')">DCS Chiaro</button>
+                    <button id="btn-theme-dark" class="btn has-led" type="button" onclick="setTheme('dcs-dark')">DCS Scuro</button>
+                    <button id="btn-theme-crt" class="btn has-led" type="button" onclick="setTheme('crt')">CRT Ambra</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-id">SAVE</td>
+                <td class="col-desc"><span class="ctrl-title">Salva e Arresta Server</span><span class="ctrl-sub">Salva nucleares_nn.npz e nucleares_model.json</span></td>
+                <td class="col-act"><button id="btn-stop" class="btn btn-danger" type="button" onclick="shutdownScada()">Salva e Chiudi</button></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -780,36 +1907,38 @@
 <!-- FLOATING FACEPLATE -->
 <div id="faceplate" class="faceplate">
   <div class="fp-hdr">
-    <span id="fp-title">ISPEZIONE COMPONENTE</span>
-    <button class="fp-close" onclick="closeFaceplate()">×</button>
+    <span id="fp-title">Ispezione componente</span>
+    <button class="fp-close" type="button" onclick="closeFaceplate()">×</button>
   </div>
   <div id="fp-body" class="fp-body"></div>
 </div>
 
-<!-- BOTTOM SCADA NAV BAR -->
+<!-- BOTTOM NAV BAR -->
 <div class="bottombar">
   <div class="nav-tabs">
-    <button class="nav-tab active" data-view="main" onclick="switchView('main')">PLANCIA + P&amp;ID</button>
-    <button class="nav-tab" data-view="full" onclick="switchView('full')">SINOTTICO COMPLETO</button>
-    <button class="nav-tab" data-view="loops" onclick="switchView('loops')">LOOP &amp; SINCRONOSCOPIO</button>
-    <button class="nav-tab" data-view="trends" onclick="switchView('trends')">TREND &amp; WP-PINN</button>
-    <button class="nav-tab" data-view="maint" id="tab-maint" data-ctl="1" onclick="switchView('maint')">COMANDI &amp; PROCEDURE</button>
+    <button class="nav-tab active" data-view="main" type="button" onclick="switchView('main')">Plancia + P&amp;ID</button>
+    <button class="nav-tab" data-view="full" type="button" onclick="switchView('full')">Sinottico Completo</button>
+    <button class="nav-tab" data-view="loops" type="button" onclick="switchView('loops')">Loop &amp; Sincronoscopio</button>
+    <button class="nav-tab" data-view="trends" type="button" onclick="switchView('trends')">Trend &amp; WP-PINN</button>
+    <button class="nav-tab" data-view="maint" id="tab-maint" data-ctl="1" type="button" onclick="switchView('maint')">Comandi &amp; Procedure</button>
   </div>
   <div class="legend">
-    <span><span class="dot" style="background:#dceef5"></span>Aperta 100% / Attivo</span>
-    <span><span class="dot" style="background:#f59e0b"></span>Parziale / Cautela</span>
-    <span><span class="dot" style="background:#020509;border:1px solid #475569"></span>Chiusa / Spenta</span>
-    <span><span class="dot" style="background:#ef4444"></span>Allarme / Fuori Scala</span>
-    <span><span class="dot" style="background:#c084fc"></span>Manutenzione</span>
+    <span><span class="dot dot-open"></span>Aperta 100% / Attivo</span>
+    <span><span class="dot dot-part"></span>Parziale / Cautela</span>
+    <span><span class="dot dot-closed"></span>Chiusa / Spenta</span>
+    <span><span class="dot dot-alarm"></span>Allarme / Fuori scala</span>
+    <span><span class="dot dot-maint"></span>Manutenzione</span>
   </div>
 </div>
 
 <script>
 let currentView = "main";
 let lastState = null;
+let lastRenderedState = null;
 let lastAnalysis = null;
 let inspectedUnit = null;
 let pollTimer = null;
+let pollInFlight = false;
 let isShutDown = false;
 
 function makeOfflineState(errMsg="Webserver Nucleares non raggiungibile (http://localhost:8785)", prev=null) {
@@ -835,7 +1964,7 @@ function makeOfflineState(errMsg="Webserver Nucleares non raggiungibile (http://
     offline_synthetic: true,
     error: errMsg,
     valid_vars: 0,
-    missing_vars: 0,
+    missing_vars: [],
     controls,
     history: (prev && Array.isArray(prev.history)) ? prev.history : [],
     analysis: {
@@ -873,6 +2002,8 @@ function makeOfflineState(errMsg="Webserver Nucleares non raggiungibile (http://
       model_summary: { proj_core_45: 0 },
       efficiency_pct: null,
       max_power_event: false,
+      linked_loops: false,
+      wear_per_speed: {},
       alarms: [],
       master_checklist: [],
       equipment_health: [],
@@ -885,11 +2016,143 @@ function makeOfflineState(errMsg="Webserver Nucleares non raggiungibile (http://
   };
 }
 
+const THEME_STORAGE_KEY = "nucleares_hmi_theme_v2";
+const THEME_ORDER = ["dcs-light", "dcs-dark", "crt"];
+let errorDetailsOpen = false;
+
+function getCurrentTheme() {
+  const cur = document.documentElement.getAttribute("data-theme");
+  return THEME_ORDER.includes(cur) ? cur : "dcs-light";
+}
+
+function syncThemeControls(theme) {
+  const t = THEME_ORDER.includes(theme) ? theme : "dcs-light";
+  const hdrBtn = document.getElementById("btn-theme-hdr");
+  if (hdrBtn) {
+    hdrBtn.textContent = t === "dcs-light" ? "Tema: DCS Chiaro" : (t === "dcs-dark" ? "Tema: DCS Scuro" : "TEMA: CRT");
+  }
+  const bL = document.getElementById("btn-theme-light");
+  const bD = document.getElementById("btn-theme-dark");
+  const bC = document.getElementById("btn-theme-crt");
+  if (bL) bL.classList.toggle("active-theme", t === "dcs-light");
+  if (bD) bD.classList.toggle("active-theme", t === "dcs-dark");
+  if (bC) bC.classList.toggle("active-theme", t === "crt");
+}
+
+function setTheme(theme) {
+  const t = THEME_ORDER.includes(theme) ? theme : "dcs-light";
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem(THEME_STORAGE_KEY, t); } catch (e) {}
+  syncThemeControls(t);
+  if (typeof lastState !== "undefined" && lastState) renderAll(lastState);
+  else if (typeof lastRenderedState !== "undefined" && lastRenderedState) renderAll(lastRenderedState);
+  else if (typeof makeOfflineState === "function") renderAll(makeOfflineState("Connessione iniziale al webserver in corso..."));
+}
+
 function toggleTheme() {
-  const html = document.documentElement;
-  const dark = html.getAttribute("data-theme") === "scada-dark";
-  html.setAttribute("data-theme", dark ? "hmi-light" : "scada-dark");
-  document.getElementById("btn-theme").textContent = dark ? "TEMA SCURO DCS" : "TEMA HMI CHIARO";
+  const idx = THEME_ORDER.indexOf(getCurrentTheme());
+  setTheme(THEME_ORDER[(idx + 1) % THEME_ORDER.length]);
+}
+
+function formatCommError(rawErr) {
+  const raw = String(rawErr || "").trim();
+  const isCrt = getCurrentTheme() === "crt";
+  if (!raw) {
+    const shortDetail = "localhost:8785 (nessuna risposta)";
+    return {
+      tag: isCrt ? "ERR 8785:" : "Allarme Comm",
+      summary: isCrt ? `TELEMETRIA OFFLINE — ${shortDetail}` : `Telemetria offline — ${shortDetail}`,
+      shortDetail,
+      detail: "",
+      stateClass: "state-crit",
+      port: "8785"
+    };
+  }
+  if (raw.startsWith("Connessione iniziale")) {
+    return {
+      tag: isCrt ? "COMM:" : "Stato Comm",
+      summary: raw,
+      shortDetail: raw,
+      detail: "",
+      stateClass: "state-warn",
+      port: "8785"
+    };
+  }
+  if (raw.startsWith("Errore interno analisi")) {
+    const firstLine = raw.split(/\r?\n/)[0];
+    return {
+      tag: isCrt ? "ERR SYS:" : "Allarme Sys",
+      summary: firstLine.slice(0, 140),
+      shortDetail: firstLine.slice(0, 120),
+      detail: raw,
+      stateClass: "state-crit",
+      port: "SYS"
+    };
+  }
+  const poolMatch = raw.match(/host=['"]?([^'",)\s]+)['"]?,\s*port=(\d+)/i);
+  const urlMatch = raw.match(/https?:\/\/([^\s/:]+)(?::(\d+))?/i);
+  const port = poolMatch ? poolMatch[2] : (urlMatch && urlMatch[2] ? urlMatch[2] : "8785");
+  const host = poolMatch ? `${poolMatch[1]}:${poolMatch[2]}` : (urlMatch ? `${urlMatch[1]}${urlMatch[2] ? ":" + urlMatch[2] : ""}` : `localhost:${port}`);
+  let reason = "";
+  if (/Connection refused|Errno 111|WinError 10061/i.test(raw)) reason = "Connection refused";
+  else if (/timed out|ReadTimeout|ConnectTimeout/i.test(raw)) reason = "Timeout";
+  else if (/Name or service not known|getaddrinfo failed/i.test(raw)) reason = "Host non risolto";
+  else if (/RemoteDisconnected|ConnectionResetError|Connection aborted/i.test(raw)) reason = "Connessione interrotta";
+  else if (/Errore HTTP\s+\d+/i.test(raw)) reason = (raw.match(/Errore HTTP\s+\d+/i) || [""])[0];
+  else if (/Server SCADA locale non raggiungibile/i.test(raw)) {
+    const shortDetail = "Server locale non raggiungibile (riavvia nucleares_scada.py)";
+    return {
+      tag: isCrt ? "ERR 8790:" : "Allarme Comm",
+      summary: isCrt ? "SERVER SCADA LOCALE OFFLINE — riavvia nucleares_scada.py" : shortDetail,
+      shortDetail,
+      detail: raw,
+      stateClass: "state-crit",
+      port: "8790"
+    };
+  }
+  const shortDetail = reason ? `${host} (${reason})` : raw.split(/\r?\n/)[0].slice(0, 110);
+  const summary = isCrt ? `TELEMETRIA OFFLINE — ${shortDetail}` : `Telemetria offline — ${shortDetail}`;
+  const hasExtra = raw.length > summary.length || raw.includes("\n") || /HTTPConnectionPool|Max retries|Traceback/i.test(raw);
+  return {
+    tag: isCrt ? `ERR ${port}:` : "Allarme Comm",
+    summary,
+    shortDetail,
+    detail: hasExtra ? raw : "",
+    stateClass: "state-crit",
+    port
+  };
+}
+
+function setCommBanner({ show, tag = "Allarme Comm", summary = "", detail = "", stateClass = "state-crit" }) {
+  const box = document.getElementById("offline-box");
+  if (!box) return;
+  if (!show) {
+    box.classList.remove("show");
+    return;
+  }
+  box.className = `comm-banner show ${stateClass}`;
+  const tagEl = document.getElementById("offline-tag");
+  const sumEl = document.getElementById("offline-summary");
+  const detEl = document.getElementById("offline-details");
+  const btnEl = document.getElementById("btn-offline-details");
+  if (tagEl) tagEl.textContent = tag;
+  if (sumEl) { sumEl.textContent = summary; sumEl.title = summary; }
+  if (detEl) {
+    detEl.textContent = detail || "";
+    detEl.classList.toggle("open", !!detail && errorDetailsOpen);
+  }
+  if (btnEl) {
+    btnEl.style.display = detail ? "inline-flex" : "none";
+    btnEl.textContent = errorDetailsOpen ? "Chiudi" : "Dettagli";
+  }
+}
+
+function toggleErrorDetails() {
+  errorDetailsOpen = !errorDetailsOpen;
+  const detEl = document.getElementById("offline-details");
+  const btnEl = document.getElementById("btn-offline-details");
+  if (detEl) detEl.classList.toggle("open", errorDetailsOpen && !!detEl.textContent);
+  if (btnEl) btnEl.textContent = errorDetailsOpen ? "Chiudi" : "Dettagli";
 }
 
 async function shutdownScada() {
@@ -897,14 +2160,15 @@ async function shutdownScada() {
   isShutDown = true;
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   try { await fetch("/api/shutdown", { method: "POST" }); } catch (e) {}
-  const offBox = document.getElementById("offline-box");
-  offBox.classList.add("show");
-  offBox.style.background = "var(--ok-bg)";
-  offBox.style.borderColor = "var(--ok)";
-  offBox.style.color = "var(--ok)";
-  offBox.textContent = "SCADA-DCS ARRESTATO CORRETTAMENTE — Modello fisico e Rete Neurale salvati su disco. Puoi chiudere questa scheda.";
+  setCommBanner({
+    show: true,
+    tag: getCurrentTheme() === "crt" ? "SYS:" : "Stato Sys",
+    summary: "Server arrestato — modello fisico e rete neurale salvati su disco.",
+    detail: "",
+    stateClass: "state-ok"
+  });
   const onl = document.getElementById("hdr-online");
-  onl.textContent = "ARRESTATO";
+  onl.textContent = "Arrestato";
   onl.className = "pill pill-dim";
   document.getElementById("btn-stop").disabled = true;
 }
@@ -926,9 +2190,13 @@ async function sendCtrl(payload) {
     if (r.ok) {
       lastState = await r.json();
       if (payload.action === "toggle_max_power" && typeof lastState.controls?.max_power_event === "undefined") {
-        const offBox = document.getElementById("offline-box");
-        offBox.classList.add("show");
-        offBox.textContent = "Backend Python non aggiornato: clicca SALVA & CHIUDI (o CTRL+C nel terminale) e riavvia nucleares_scada.py per attivare MAX POWER!";
+        setCommBanner({
+          show: true,
+          tag: "[AVVISO SYS]",
+          summary: "Backend Python non aggiornato: esegui SALVA & CHIUDI (o CTRL+C) e riavvia nucleares_scada.py per MAX POWER.",
+          detail: "",
+          stateClass: "state-warn"
+        });
         return;
       }
       renderAll(lastState);
@@ -2582,35 +3850,35 @@ function buildFullPlantPidSvg(a, isOffline=false) {
   return svg;
 }
 
-/* ==================== RENDERERS ==================== */
+/* Renderers */
 function renderHeaderAndKpis(state, isOffline=false) {
   const a = state.analysis, meta = a.meta, core = a.core, cond = a.condenser, grid = a.grid, pwr = a.power;
 
   document.getElementById("hdr-time").textContent = isOffline ? "G-- · --:--" : `G${meta.day} · ${meta.time}`;
   const spd = document.getElementById("hdr-speed");
   if (isOffline) {
-    spd.textContent = "OFF";
-    spd.className = "pill pill-nom";
+    spd.textContent = "--";
+    spd.className = "pill pill-dim";
   } else {
-    spd.textContent = meta.sim_speed <= 0 ? "PAUSA" : `x${meta.sim_speed.toFixed(0)}`;
+    spd.textContent = meta.sim_speed <= 0 ? "Pausa" : `x${meta.sim_speed.toFixed(0)}`;
     spd.className = "pill " + (meta.sim_speed <= 0 ? "pill-warn" : "pill-nom");
   }
 
   const op = document.getElementById("hdr-opmode");
-  op.textContent = isOffline ? "OFFLINE" : core.op_mode;
-  op.className = "pill " + (isOffline || core.op_mode === "NOMINAL" ? "pill-nom" : ((core.op_mode === "SHUTDOWN" || core.op_mode === "STARTUP") ? "pill-warn" : "pill-crit"));
+  op.textContent = isOffline ? "--" : core.op_mode;
+  op.className = "pill " + (isOffline ? "pill-dim" : (core.op_mode === "NOMINAL" ? "pill-nom" : ((core.op_mode === "SHUTDOWN" || core.op_mode === "STARTUP") ? "pill-warn" : "pill-crit")));
 
   const onl = document.getElementById("hdr-online");
-  onl.textContent = isOffline ? "TELEMETRIA OFF" : `ONLINE · ${state.valid_vars} var`;
+  onl.textContent = isOffline ? "Offline" : `Online · ${state.valid_vars} var`;
   onl.className = "pill " + (isOffline ? "pill-crit" : "pill-nom");
-  document.getElementById("hdr-ver").textContent = isOffline ? "OFFLINE" : meta.version;
+  document.getElementById("hdr-ver").textContent = isOffline ? "" : meta.version;
 
   const mLoops = (state.controls && state.controls.maint_loops) || [];
   [1,2,3].forEach(n => {
     const isM = mLoops.includes(n);
     document.getElementById("btn-m"+n).classList.toggle("active-maint", isM);
     const stM = document.getElementById("st-m"+n);
-    if (stM) stM.textContent = isM ? "IN MANUTENZIONE · Allarmi loop silenziati" : "Operativo · Allarmi attivi";
+    if (stM) stM.textContent = isM ? "In manutenzione — Allarmi silenziati" : "Operativo — Allarmi attivi";
   });
   const cmode = state.controls?.core_mode || "normal";
   const btnNorm = document.getElementById("btn-norm");
@@ -2622,19 +3890,19 @@ function renderHeaderAndKpis(state, isOffline=false) {
   const maxP = !!state.controls?.max_power_event;
   const btnMaxP = document.getElementById("btn-maxp");
   btnMaxP.classList.toggle("active-event", maxP);
-  btnMaxP.textContent = maxP ? "⚡ MAX POWER: ON" : "⚡ MAX POWER: OFF";
+  btnMaxP.textContent = maxP ? "Max Power: On" : "Max Power: Off";
   document.getElementById("event-banner").classList.toggle("show", maxP && !isOffline);
 
   const lnkP = !!state.controls?.linked_loops;
   const btnLnk = document.getElementById("btn-link");
   btnLnk.classList.toggle("active-link", lnkP);
-  btnLnk.textContent = lnkP ? "🔗 LINK LOOP: ON" : "🔗 LINK LOOP: OFF";
+  btnLnk.textContent = lnkP ? "Link Loop: On" : "Link Loop: Off";
 
   const autoLnk = (state.controls?.auto_link_on_align !== undefined) ? !!state.controls.auto_link_on_align : (state.auto_link_on_align !== undefined ? !!state.auto_link_on_align : true);
   const btnAutoLnk = document.getElementById("btn-autolink");
   if (btnAutoLnk) {
     btnAutoLnk.classList.toggle("active-link", autoLnk);
-    btnAutoLnk.textContent = autoLnk ? "AUTO-LINK: ON" : "AUTO-LINK: OFF";
+    btnAutoLnk.textContent = autoLnk ? "Auto-Link: On" : "Auto-Link: Off";
   }
   const alBanner = document.getElementById("autolink-banner");
   if (alBanner) alBanner.classList.toggle("show", !!state.auto_link_notice && !isOffline);
@@ -2646,19 +3914,19 @@ function renderHeaderAndKpis(state, isOffline=false) {
     mLoops.forEach(n => badges.push(`<button class="mode-badge-btn maint" onclick="switchView('maint')">MANUT L${n}</button>`));
     if (cmode === "shutdown") badges.push(`<button class="mode-badge-btn warn" onclick="switchView('maint')">SPEGN. CORE</button>`);
     if (cmode === "startup") badges.push(`<button class="mode-badge-btn" onclick="switchView('maint')">ACCENS. CORE</button>`);
-    if (maxP) badges.push(`<button class="mode-badge-btn" onclick="switchView('maint')">⚡ MAX POWER</button>`);
+    if (maxP) badges.push(`<button class="mode-badge-btn" onclick="switchView('maint')">MAX POWER</button>`);
     if (al.phase === "ALIGNING") badges.push(`<button class="mode-badge-btn warn" onclick="switchView('loops')">ALLINEA ${(al.align_pct || 0).toFixed(0)}%</button>`);
     else if (al.phase === "LINK_READY") badges.push(`<button class="mode-badge-btn" onclick="sendCtrl({action:'toggle_linked_loops'})">LINK PRONTO</button>`);
-    if (lnkP) badges.push(`<button class="mode-badge-btn" onclick="switchView('maint')">🔗 LINK LOOP</button>`);
+    if (lnkP) badges.push(`<button class="mode-badge-btn" onclick="switchView('maint')">LINK LOOP</button>`);
     activeModesEl.innerHTML = badges.join("");
   }
   const btnNavCtrl = document.getElementById("btn-nav-ctrl");
   if (btnNavCtrl) btnNavCtrl.classList.toggle("active-link", currentView === "maint");
 
   const nProc = isOffline ? 0 : ((a.core_guide ? 1 : 0) + (a.maintenance_guides || []).length + (a.loop_startup_guides || []).length);
-  document.getElementById("tab-maint").textContent = nProc > 0 ? `COMANDI & PROCEDURE (${nProc})` : "COMANDI & PROCEDURE";
+  document.getElementById("tab-maint").textContent = nProc > 0 ? `Comandi & Procedure (${nProc})` : "Comandi & Procedure";
 
-  // Single ISA-18.2 Dark Cockpit Annunciator + Compact Telemetry Bar (no redundant KPI strip!)
+  // Annunciator e telemetria compatta
   const tiles = [];
   if (isOffline) {
     tiles.push(["TELEMETRIA OFF", "crit"]);
@@ -2689,7 +3957,7 @@ function renderHeaderAndKpis(state, isOffline=false) {
 
     const anySpin = a.loops.some(lp => lp.installed && !lp.in_maintenance && lp.rpm > 100);
     if (grid.any_connected) {
-      if (a.max_power_event) tiles.push([`⚡ MAX ${grid.net_mw.toFixed(1)}MW`, "mode"]);
+      if (a.max_power_event) tiles.push([`MAX ${grid.net_mw.toFixed(1)}MW`, "mode"]);
       else if (grid.compliance_pct > 110) tiles.push([`GRID ${grid.compliance_pct.toFixed(0)}%`, "crit"]);
       else if (grid.compliance_pct < 90) tiles.push([`GRID ${grid.compliance_pct.toFixed(0)}%`, "warn"]);
       else tiles.push([`GRID ${grid.net_mw.toFixed(1)}/${grid.demand_mw.toFixed(1)}MW`, "nom"]);
@@ -2727,13 +3995,13 @@ function renderHeaderAndKpis(state, isOffline=false) {
   }
 
   document.getElementById("annunciator-bar").innerHTML =
-    `<span class="ann-label">ANNUNCIATOR</span>` +
+    `<span class="ann-label">Annunciator</span>` +
     tiles.map(([lbl, st]) => `<span class="tile tile-${st}">${esc(lbl)}</span>`).join("");
 
   const ab = document.getElementById("alarms-box");
   if (!isOffline && a.alarms && a.alarms.length) {
     ab.style.display = "flex";
-    ab.innerHTML = `<span class="badge b-emerg" style="background:#fff;color:#b91c1c;">ALLARMI IN-GAME</span> <span>${a.alarms.map(esc).join(" &nbsp;|&nbsp; ")}</span>`;
+    ab.innerHTML = `<span class="badge b-alarm-inv">Allarmi in-game</span> <span>${a.alarms.map(esc).join(" &nbsp;|&nbsp; ")}</span>`;
   } else ab.style.display = "none";
 }
 
@@ -2749,58 +4017,73 @@ function splitCmdFallback(text) {
 function renderChecklistAndMpc(a, isOffline=false, errMsg="") {
   const list = isOffline ? [] : (a.master_checklist || []);
   const box = document.getElementById("master-checklist");
+  const statusEl = document.getElementById("chk-statusbar");
   const pinnTag = document.getElementById("chk-pinn-tag");
   const countEl = document.getElementById("chk-count");
+  const isCrt = getCurrentTheme() === "crt";
+
+  const tblHead = `<table class="chk-table"><thead><tr><th class="chk-col-num">#</th><th class="chk-col-st">Stato</th><th class="chk-col-act">Procedura / Azione</th><th class="chk-col-det">Dettaglio</th></tr></thead><tbody>`;
 
   if (isOffline) {
-    countEl.textContent = "OFFLINE";
-    if (pinnTag) pinnTag.textContent = "TELEMETRIA OFF";
-    box.innerHTML = `
-      <div class="term-line term-emerg">
-        <span class="term-idx">01</span>
-        <span class="term-tag">[OFFLINE]</span>
-        <span class="term-cmd"><span class="term-cmd-box">AVVIA NUCLEARES / ATTIVA WEBSERVER</span><span class="term-sep">—</span><span class="term-detail">TELEMETRIA SPENTA: ${esc(errMsg || "Webserver http://localhost:8785 non raggiungibile")}.</span></span>
-      </div>
-      <div class="term-line term-nom">
-        <span class="term-idx">02</span>
-        <span class="term-tag">[INFO   ]</span>
-        <span class="term-cmd"><span class="term-cmd-box">SINOTTICI IN STANDBY DISECCITATO</span><span class="term-sep">—</span><span class="term-detail">I pesi neurali e il modello fisico restano caricati e pronti al ritorno della telemetria.</span></span>
-      </div>
-      <div class="term-prompt"><span>UNIT-1@SCADA:~$ waiting_for_telemetry</span><span class="term-cursor"></span></div>`;
+    const errInfo = formatCommError(errMsg);
+    countEl.textContent = "2 righe";
+    if (pinnTag) pinnTag.textContent = "WP-PINN: --";
+    const st1 = isCrt ? `ERR ${errInfo.port}` : "Allarme";
+    const st2 = isCrt ? "INFO" : "Info";
+    box.innerHTML = tblHead + `
+      <tr class="chk-emerg">
+        <td class="chk-col-num">01</td>
+        <td class="chk-col-st">${esc(st1)}</td>
+        <td class="chk-col-act">Avvia Nucleares / Attiva webserver</td>
+        <td class="chk-col-det">${esc(errInfo.shortDetail)}</td>
+      </tr>
+      <tr class="chk-nom">
+        <td class="chk-col-num">02</td>
+        <td class="chk-col-st">${esc(st2)}</td>
+        <td class="chk-col-act">Sinottici in standby</td>
+        <td class="chk-col-det">Modello fisico e pesi neurali pronti in memoria.</td>
+      </tr>
+    </tbody></table>`;
+    if (statusEl) statusEl.innerHTML = `<span>Coda: attesa telemetria</span><span>Porta ${esc(errInfo.port)}</span>`;
   } else {
-    countEl.textContent = `${list.length} CMD`;
+    countEl.textContent = `${list.length} ${list.length === 1 ? "riga" : "righe"}`;
     if (!list.length) {
-      box.innerHTML = `
-        <div class="term-line term-nom">
-          <span class="term-idx">00</span>
-          <span class="term-tag">[HOLD   ]</span>
-          <span class="term-cmd"><span class="term-cmd-box">NESSUNA MANOVRA RICHIESTA</span><span class="term-sep">—</span><span class="term-detail">SYSTEM NOMINAL // Tutti i parametri in convergenza ottimale.</span></span>
-        </div>
-        <div class="term-prompt"><span>UNIT-1@SCADA:~$ hold_nominal</span><span class="term-cursor"></span></div>`;
+      box.innerHTML = tblHead + `
+        <tr class="chk-nom">
+          <td class="chk-col-num">00</td>
+          <td class="chk-col-st">${isCrt ? "HOLD" : "Hold"}</td>
+          <td class="chk-col-act">Nessuna manovra richiesta</td>
+          <td class="chk-col-det">Impianto nominale — parametri in convergenza ottimale.</td>
+        </tr>
+      </tbody></table>`;
+      if (statusEl) statusEl.innerHTML = `<span>Coda: hold nominale</span><span>0 pendenti</span>`;
     } else {
       const clsMap = {
-        "P1-EMERG": ["term-emerg", "[ALARM  ]"],
-        "P1-STAB": ["term-stab", "[CAUT   ]"],
-        "P2-ALIGN": ["term-align", "[ALLIN  ]"],
-        "P2-LINK": ["term-link", "[LINK   ]"],
-        "P2-MPC": ["term-mpc", "[CMD    ]"],
-        "P2-MPC-DONE": ["term-done", "[DONE   ]"],
-        "P2-MPC-WAIT": ["term-wait", "[WAIT   ]"],
-        "P2-MANUT": ["term-manut", "[MAINT  ]"],
-        "P3-EFFIC": ["term-effic", "[INFO   ]"],
+        "P1-EMERG": ["chk-emerg", isCrt ? "ALARM" : "Allarme"],
+        "P1-STAB": ["chk-stab", isCrt ? "CAUT" : "Cautela"],
+        "P2-ALIGN": ["chk-align", isCrt ? "ALLIN" : "Allin."],
+        "P2-LINK": ["chk-link", isCrt ? "LINK" : "Link"],
+        "P2-MPC": ["chk-mpc", isCrt ? "CMD" : "Comando"],
+        "P2-MPC-DONE": ["chk-done", isCrt ? "DONE" : "Fatto"],
+        "P2-MPC-WAIT": ["chk-wait", isCrt ? "WAIT" : "Attesa"],
+        "P2-MANUT": ["chk-manut", isCrt ? "MAINT" : "Manut."],
+        "P3-EFFIC": ["chk-effic", isCrt ? "INFO" : "Info"],
       };
-      box.innerHTML = list.map((it, idx) => {
-        const [tcls, ttag] = clsMap[it.prio] || ["term-effic", "[INFO   ]"];
+      const rows = list.map((it, idx) => {
+        const [rcls, rlabel] = clsMap[it.prio] || ["chk-effic", isCrt ? "INFO" : "Info"];
         const numStr = String(idx + 1).padStart(2, "0");
-        const tag = it.badge ? `[${esc(it.badge.trim()).slice(0, 7).padEnd(7, " ")}]` : ttag;
+        const stTxt = it.badge ? it.badge.trim().slice(0, 10) : rlabel;
         let cmdStr = it.cmd || "", detStr = it.detail || "";
         if (!cmdStr) [cmdStr, detStr] = splitCmdFallback(it.text);
-        return `<div class="term-line ${tcls}">
-          <span class="term-idx">${numStr}</span>
-          <span class="term-tag">${tag}</span>
-          <span class="term-cmd"><span class="term-cmd-box">${esc(cmdStr)}</span>${detStr ? `<span class="term-sep">—</span><span class="term-detail">${esc(detStr)}</span>` : ''}</span>
-        </div>`;
-      }).join("") + `<div class="term-prompt"><span>UNIT-1@SCADA:~$ exec_plan_queue</span><span class="term-cursor"></span></div>`;
+        return `<tr class="${rcls}">
+          <td class="chk-col-num">${numStr}</td>
+          <td class="chk-col-st">${esc(stTxt)}</td>
+          <td class="chk-col-act">${esc(cmdStr)}</td>
+          <td class="chk-col-det">${esc(detStr)}</td>
+        </tr>`;
+      }).join("");
+      box.innerHTML = tblHead + rows + `</tbody></table>`;
+      if (statusEl) statusEl.innerHTML = `<span>Coda: esecuzione piano attivo</span><span>${list.length} ${list.length === 1 ? "riga" : "righe"}</span>`;
     }
   }
 
@@ -2810,20 +4093,20 @@ function renderChecklistAndMpc(a, isOffline=false, errMsg="") {
     fb.style.display = "flex";
     fb.className = "p1-banner" + (top.prio === "P1-EMERG" ? "" : " warn");
     const bcls = top.prio === "P1-EMERG" ? "b-emerg" : (top.prio === "P2-MPC" ? "b-mpc" : (top.prio === "P2-LINK" ? "b-ok" : (top.prio === "P2-MPC-WAIT" ? "b-wait" : "b-stab")));
-    fb.innerHTML = `<span class="badge ${bcls}">PRIORITÀ #1 · ${esc(top.badge.trim())}</span> <span>${highlightCommands(top.text)}</span>`;
+    fb.innerHTML = `<span class="badge ${bcls}">Priorità #1 · ${esc(top.badge.trim())}</span> <span>${highlightCommands(top.text)}</span>`;
   } else fb.style.display = "none";
 
-  /* ==================== PANNELLO WP-PINN & GEMELLO DIGITALE (IN VIEW TRENDS) ==================== */
+  /* Pannello WP-PINN e gemello digitale */
   const mpc = isOffline ? null : a.mpc_plan;
   const mpcBox = document.getElementById("mpc-box");
   if (!mpc) {
     if (pinnTag && !isOffline) pinnTag.textContent = "WP-PINN STBY";
     if (mpcBox) {
-      document.getElementById("mpc-title").textContent = "GEMELLO DIGITALE (+60s) & WP-PINN 80-80-40 (32→10) [OFFLINE]";
-      document.getElementById("mpc-mode-pill").textContent = "OFFLINE";
+      document.getElementById("mpc-title").textContent = "Gemello Digitale (+60s) e WP-PINN 80-80-40 (32→10)";
+      document.getElementById("mpc-mode-pill").textContent = "NN --%";
       mpcBox.innerHTML = `<div class="mpc-nn">${isOffline ? "Telemetria spenta — attesa connessione al webserver del gioco." : "Motore WP-PINN-MPC non inizializzato."}</div>`;
     }
-    document.getElementById("pid-eff-badge").textContent = isOffline ? "TELEMETRIA OFF" : "EFFICIENZA N/D";
+    document.getElementById("pid-eff-badge").textContent = isOffline ? "EFFICIENZA: --" : "EFFICIENZA: N/D";
     return;
   }
   const nn = mpc.nn_status, mode = mpc.mode || "grid";
@@ -2831,9 +4114,9 @@ function renderChecklistAndMpc(a, isOffline=false, errMsg="") {
   if (pinnTag) pinnTag.textContent = `WP-PINN ${nn.blend_pct}% · ${nn.samples}c · ${latch.state}`;
   if (!mpcBox) return;
 
-  const lnkTag = mpc.linked_loops ? " · 🔗 LINK" : (mpc.align_mode ? " · ⇄ ALLINEAMENTO" : "");
+  const lnkTag = mpc.linked_loops ? " · LINK" : (mpc.align_mode ? " · ALLINEAMENTO" : "");
   document.getElementById("mpc-title").textContent =
-    (mode === "max_power" ? "GEMELLO DIGITALE (+60s) · ⚡ MAX POWER"
+    (mode === "max_power" ? "GEMELLO DIGITALE (+60s) · MAX POWER"
     : (mode === "grid" ? "GEMELLO DIGITALE (+60s) · PRODUZIONE RETE"
     : (mode === "recovery" ? "GEMELLO DIGITALE (+60s) · RECUPERO / SYNC"
     : "GEMELLO DIGITALE & WP-PINN 80-80-40 (32→10) [STANDBY]"))) + lnkTag;
@@ -2910,13 +4193,13 @@ function renderChecklistAndMpc(a, isOffline=false, errMsg="") {
   }
 
   const arch = nn.arch || "WP-PINN 80-80-40 (32→10)";
-  const valTxt = (nn.val_temp > 0 || nn.val_press > 0) ? ` · Holdout Val ±${nn.val_temp.toFixed(1)}° / ±${nn.val_press.toFixed(1)}b` : "";
+  const valTxt = (nn.val_temp > 0 || nn.val_press > 0) ? ` · Holdout Val ±${Number(nn.val_temp||0).toFixed(1)}° / ±${Number(nn.val_press||0).toFixed(1)}b` : "";
   const vacMaeTxt = (nn.mae_vac > 0 || nn.mae_cvol > 0) ? ` / Vac ±${Number(nn.mae_vac||0).toFixed(1)}% / CndH2O ±${Number(nn.mae_cvol||0).toFixed(1)}%` : "";
-  const wpMae = ((nn.mae_prz > 0 || nn.mae_cond > 0) ? ` / PZR ±${nn.mae_prz.toFixed(1)}b / Cond ±${nn.mae_cond.toFixed(1)}°C` : "") + vacMaeTxt;
+  const wpMae = ((nn.mae_prz > 0 || nn.mae_cond > 0) ? ` / PZR ±${Number(nn.mae_prz||0).toFixed(1)}b / Cond ±${Number(nn.mae_cond||0).toFixed(1)}°C` : "") + vacMaeTxt;
   const wSplit = mpc.wear_load_split || {};
   const wKeys = Object.keys(wSplit);
   const wSplitTxt = wKeys.length >= 2
-    ? `<br><span style="color:var(--info);font-weight:700;">⚖️ Ripartizione salva-usura: ${wKeys.map(k => `L${k} ${Number(wSplit[k]).toFixed(1)} MW`).join(" · ")}</span>`
+    ? `<br><span style="color:var(--info);font-weight:700;">Ripartizione salva-usura: ${wKeys.map(k => `L${k} ${Number(wSplit[k]).toFixed(1)} MW`).join(" · ")}</span>`
     : "";
   const coupTxt = (nn.prz_dp_dt !== undefined && nn.cond_steam_k !== undefined)
     ? `<br>Guadagni WP appresi: PZR dP/dT <b>${Number(nn.prz_dp_dt).toFixed(2)}</b> · Spray <b>${Number(nn.prz_spray_k || 0).toFixed(2)}</b> · Htr <b>${Number(nn.prz_htr_k || 0).toFixed(2)}</b> · Chg <b>${Number(nn.prz_charge_k || 0).toFixed(2)}</b> · Letd <b>${Number(nn.prz_letdown_k || 0).toFixed(2)}</b> · Cond Vap <b>${Number(nn.cond_steam_k).toFixed(2)}</b> · D1 <b>${Number(nn.cond_cool_k || 0).toFixed(2)}</b> · Vac <b>${Number(nn.cond_vac_k || 0).toFixed(2)}</b> · Inv <b>${Number(nn.cond_inv_k || 0).toFixed(2)}</b>`
@@ -2928,7 +4211,12 @@ function renderChecklistAndMpc(a, isOffline=false, errMsg="") {
   mpcBox.innerHTML = html;
 
   document.getElementById("pid-eff-badge").textContent =
-    a.efficiency_pct !== null ? `EFFICIENZA ${a.efficiency_pct.toFixed(0)}%` : "EFFICIENZA N/D";
+    a.efficiency_pct !== null ? `EFFICIENZA: ${a.efficiency_pct.toFixed(0)}%` : "EFFICIENZA: N/D";
+}
+
+function sgBarColThemed(val, isOffline, active) {
+  if (isOffline || !active) return "var(--viz-idle)";
+  return (val || 0) >= 20.0 ? "var(--ok)" : "var(--crit)";
 }
 
 function renderLoopsAndSync(a, isOffline=false) {
@@ -2936,41 +4224,41 @@ function renderLoopsAndSync(a, isOffline=false) {
   grid.innerHTML = a.loops.map(lp => {
     const pref = lp.scada_prefix || lp.num;
     if (!isOffline && !lp.installed) {
-      return `<div class="scada-panel"><div class="panel-hdr"><span>LOOP ${lp.num} (${pref})</span><span class="panel-hdr-tag">NON INSTALLATO</span></div><div class="panel-body" style="color:var(--text-muted)">Circuito non installato.</div></div>`;
+      return `<div class="scada-panel"><div class="panel-hdr"><span>LOOP ${lp.num} (${pref})</span><span class="panel-hdr-tag hdr-st-off">NON INSTALLATO</span></div><div class="panel-body" style="color:var(--text-muted)">Circuito non installato.</div></div>`;
     }
-    const bar = (val, max, col, tgt) => `<div class="bar-track" style="border-color:var(--gc-border);"><div class="bar-fill" style="width:${isOffline?0:clamp(val/max*100,0,100)}%;background:${col}"></div>${tgt!==undefined?`<div class="bar-tgt" style="left:${tgt/max*100}%"></div>`:''}</div>`;
-    const stCol = isOffline ? "var(--text-muted)" : (lp.in_maintenance ? "var(--maint)" : (lp.connected ? "var(--gc-neutral)" : "#f59e0b"));
+    const bar = (val, max, col, tgt) => `<div class="bar-track"><div class="bar-fill" style="width:${isOffline?0:clamp(val/max*100,0,100)}%;background:${col}"></div>${tgt!==undefined?`<div class="bar-tgt" style="left:${tgt/max*100}%"></div>`:''}</div>`;
+    const stCls = isOffline ? "hdr-st-off" : (lp.in_maintenance ? "hdr-st-maint" : (lp.connected ? "hdr-st-ok" : "hdr-st-warn"));
     const stLbl = isOffline ? "OFFLINE" : (lp.in_maintenance ? "MANUTENZIONE" : (lp.connected ? "SYNC RETE" : (lp.rpm>100 ? "AVVIO" : "STANDBY")));
     const balOk = isOffline ? true : sgIsBalanced(lp);
     const allGrn = !isOffline && lp.active && sgAllGreen(lp);
     const maxF = Math.max(24, lp.inlet, lp.outlet, lp.evaporated || 0);
-    const vBar = (val, lbl, col) => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-      <div style="width:18px;height:44px;background:var(--bg-canvas);border:1px solid var(--gc-border);border-radius:1px;display:flex;align-items:flex-end;overflow:hidden;">
+    const vBar = (val, lbl, col) => `<div class="sg-vbar-col">
+      <div class="sg-vbar-track">
         <div style="width:100%;height:${isOffline?4:clamp(val/maxF*100,4,100)}%;background:${col};"></div>
       </div>
-      <span class="mono" style="font-size:10px;font-weight:500;">${isOffline?'--':val.toFixed(1)}</span>
-      <span style="font-size:9px;color:var(--text-muted);">${lbl}</span>
+      <span class="sg-vbar-val">${isOffline?'--':val.toFixed(1)}</span>
+      <span class="sg-vbar-lbl">${lbl}</span>
     </div>`;
 
     return `<div class="scada-panel">
-      <div class="panel-hdr"><span>LOOP ${lp.num} (${pref})</span><span class="panel-hdr-tag" style="color:${stCol};border-color:${stCol};">${stLbl}</span></div>
+      <div class="panel-hdr"><span>LOOP ${lp.num} (${pref})</span><span class="panel-hdr-tag ${stCls}">${stLbl}</span></div>
       <div class="panel-body mono">
-        <div class="kv-row"><span>SG Pressione</span><span>${isOffline?'--':lp.sec_press.toFixed(1)} bar</span>${bar(lp.sec_press, 110, lp.sec_press>82?'#ef4444':'#94a3b8', 72)}</div>
-        <div class="kv-row"><span>SG Livello H2O</span><span>${isOffline?'--':lp.fill_pct.toFixed(0)}%</span>${bar(lp.fill_pct, 100, lp.fill_pct<40||lp.fill_pct>78?'#f59e0b':'#cbd5e1', 55)}</div>
+        <div class="kv-row"><span>SG Pressione</span><span>${isOffline?'--':lp.sec_press.toFixed(1)} bar</span>${bar(lp.sec_press, 110, lp.sec_press>82?'var(--crit)':'var(--viz-bar)', 72)}</div>
+        <div class="kv-row"><span>SG Livello H2O</span><span>${isOffline?'--':lp.fill_pct.toFixed(0)}%</span>${bar(lp.fill_pct, 100, lp.fill_pct<40||lp.fill_pct>78?'var(--warn)':'var(--viz-bar-alt)', 55)}</div>
         <div class="kv-row"><span>Pompe ${pref}1 (Prim) / ${pref}2 (Sec)</span><span>${isOffline?'-- / --':`${lp.prim_pump.toFixed(0)}% / ${lp.sec_pump.toFixed(0)}%`}</span></div>
         <div class="kv-row"><span>${pref}4 Adm (MSCV) / Bypass</span><span>${isOffline?'-- / --':`${lp.mscv.toFixed(0)}% / ${lp.bypass.toFixed(0)}%`}</span></div>
-        <div class="kv-row"><span>Turbina RPM / Coppia</span><span>${isOffline?'-- RPM / --%':`${lp.rpm.toFixed(0)} RPM / ${lp.torque.toFixed(0)}%`}</span>${bar(lp.torque, 115, lp.torque>95?'#ef4444':'#94a3b8', 100)}</div>
+        <div class="kv-row"><span>Turbina RPM / Coppia</span><span>${isOffline?'-- RPM / --%':`${lp.rpm.toFixed(0)} RPM / ${lp.torque.toFixed(0)}%`}</span>${bar(lp.torque, 115, lp.torque>95?'var(--crit)':'var(--viz-bar)', 100)}</div>
         <div class="kv-row"><span>Generatore</span><span>${isOffline?'-- MW · -- kV · -- Hz':`${(lp.gen_kw/1000).toFixed(1)}MW · ${(lp.gen_v/1000).toFixed(1)}kV · ${lp.gen_hz.toFixed(1)}Hz`}</span></div>
         <div class="kv-row"><span>Valvole ${pref}1-${pref}6</span><span>${isOffline?'--':`${lp.v_core_in.toFixed(0)}/${lp.v_core_out.toFixed(0)}/${lp.v_feed.toFixed(0)}/${lp.mscv.toFixed(0)}/${lp.v_cond_in.toFixed(0)}/${lp.v_cond_out.toFixed(0)}%`}</span></div>
-        <div class="sg-bal-box" style="border-color:${balOk?(allGrn?'#22c55e':'var(--gc-border)'):'var(--crit)'};">
+        <div class="sg-bal-box ${balOk?(allGrn?'ok':''):'bad'}">
           <div style="font-size:10.5px;">
-            <div style="font-weight:500;color:${balOk?(allGrn?'#22c55e':'var(--gc-neutral)'):'var(--crit)'};">SG BALANCE: ${isOffline?'OFFLINE':(balOk?(allGrn?'BILANCIATO ✓ (3/3 ≥20)':'BILANCIATO · BASSO CARICO (<20)'):'SBILANCIATO !')}</div>
-            <div style="color:var(--text-muted);font-size:10px;margin-top:2px;">WATER IN ≈ STEAM OUT · verde in-game ≥20 (Bypass 0%)</div>
+            <div style="font-weight:700;color:${balOk?(allGrn?'var(--ok)':'var(--text-main)'):'var(--crit)'};">SG BALANCE: ${isOffline?'OFFLINE':(balOk?(allGrn?'BILANCIATO (3/3 >=20)':'BILANCIATO — BASSO CARICO (<20)'):'SBILANCIATO')}</div>
+            <div style="color:var(--text-muted);font-size:10px;margin-top:2px;">WATER IN ≈ STEAM OUT · soglia verde ≥20 (Bypass 0%)</div>
           </div>
-          <div style="display:flex;gap:10px;">
-            ${vBar(lp.inlet, "IN", sgBarCol(lp.inlet, isOffline, lp.active))}
-            ${vBar(lp.evaporated||0, "EVAP", sgBarCol(lp.evaporated||0, isOffline, lp.active))}
-            ${vBar(lp.outlet, "OUT", sgBarCol(lp.outlet, isOffline, lp.active))}
+          <div class="sg-vbar-wrap">
+            ${vBar(lp.inlet, "IN", sgBarColThemed(lp.inlet, isOffline, lp.active))}
+            ${vBar(lp.evaporated||0, "EVAP", sgBarColThemed(lp.evaporated||0, isOffline, lp.active))}
+            ${vBar(lp.outlet, "OUT", sgBarColThemed(lp.outlet, isOffline, lp.active))}
           </div>
         </div>
       </div>
@@ -2983,7 +4271,7 @@ function renderLoopsAndSync(a, isOffline=false) {
     const rad = (deg - 90) * Math.PI / 180;
     const isMaj = (deg % 30 === 0);
     const r1 = isMaj ? 46 : 49, r2 = 54;
-    ticksSvg += `<line x1="${(70+r1*Math.cos(rad)).toFixed(1)}" y1="${(70+r1*Math.sin(rad)).toFixed(1)}" x2="${(70+r2*Math.cos(rad)).toFixed(1)}" y2="${(70+r2*Math.sin(rad)).toFixed(1)}" stroke="${deg===0?'#f8fafc':(isMaj?'#94a3b8':'#334155')}" stroke-width="${deg===0?1.8:(isMaj?1.2:0.8)}"/>`;
+    ticksSvg += `<line x1="${(70+r1*Math.cos(rad)).toFixed(1)}" y1="${(70+r1*Math.sin(rad)).toFixed(1)}" x2="${(70+r2*Math.cos(rad)).toFixed(1)}" y2="${(70+r2*Math.sin(rad)).toFixed(1)}" stroke="${deg===0?'var(--viz-bright)':(isMaj?'var(--viz-mid)':'var(--viz-idle)')}" stroke-width="${deg===0?1.8:(isMaj?1.2:0.8)}"/>`;
   }
 
   document.getElementById("sync-panel").innerHTML = `<div class="grid-3">` + syncCandidates.map(lp => {
@@ -2994,44 +4282,44 @@ function renderLoopsAndSync(a, isOffline=false) {
     const ready = !isOffline && !lp.connected && rpmOk && kvOk;
     const connOn = !isOffline && lp.connected;
     const ang = isOffline ? 0 : clamp((lp.rpm - 3060) * 18, -145, 145);
-    const ringCol = connOn ? "#e2e8f0" : (ready ? "#7dd3fc" : (!isOffline && lp.rpm > 100 ? "#f59e0b" : "var(--pipe-idle)"));
-    const lampCol = isOffline ? "#1e293b" : ((connOn || ready) ? "#334155" : (lp.rpm > 100 ? "#f59e0b" : "#1e293b"));
+    const ringCol = connOn ? "var(--ok)" : (ready ? "var(--warn)" : (!isOffline && lp.rpm > 100 ? "var(--viz-mid)" : "var(--viz-idle)"));
+    const lampCol = isOffline ? "var(--bg-inset)" : ((connOn || ready) ? "var(--viz-idle)" : (lp.rpm > 100 ? "var(--warn)" : "var(--bg-inset)"));
     const dfPct = clamp(50 + (lp.gen_hz - 50.0) * 35, 8, 92);
     const dvPct = clamp(50 + (kv - 22.0) * 18, 8, 92);
 
-    return `<div style="background:var(--bg-card);border:1px solid var(--gc-border);border-radius:2px;padding:10px;display:flex;align-items:center;gap:14px;">
+    return `<div class="sync-card">
       <svg width="134" height="134" viewBox="0 0 140 140" style="flex-shrink:0;">
-        <rect x="4" y="4" width="132" height="132" fill="var(--bg-canvas)" stroke="var(--gc-border)" stroke-width="1"/>
+        <rect x="4" y="4" width="132" height="132" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1"/>
         <circle cx="70" cy="70" r="57" fill="none" stroke="${ringCol}" stroke-width="1.6"/>
         ${ticksSvg}
         <!-- 12 o'clock precision sync window bracket -->
-        <path d="M62,13 L78,13 L78,19 M62,13 L62,19" fill="none" stroke="${connOn||ready?'#f8fafc':'#64748b'}" stroke-width="1.4"/>
+        <path d="M62,13 L78,13 L78,19 M62,13 L62,19" fill="none" stroke="${connOn||ready?'var(--viz-bright)':'var(--viz-mid)'}" stroke-width="1.4"/>
         <!-- Dual synchronizing lamps (dim/dark when in phase) -->
-        <circle cx="24" cy="24" r="4" fill="${lampCol}" stroke="var(--gc-border)" stroke-width="0.9"/>
-        <circle cx="116" cy="24" r="4" fill="${lampCol}" stroke="var(--gc-border)" stroke-width="0.9"/>
+        <circle cx="24" cy="24" r="4" fill="${lampCol}" stroke="var(--border-strong)" stroke-width="0.9"/>
+        <circle cx="116" cy="24" r="4" fill="${lampCol}" stroke="var(--border-strong)" stroke-width="0.9"/>
         <text x="70" y="34" text-anchor="middle" font-size="8" fill="var(--text-muted)">SYNC 0°</text>
         <text x="23" y="73" font-size="7.5" fill="var(--text-muted)">◄SLW</text>
         <text x="117" y="73" text-anchor="end" font-size="7.5" fill="var(--text-muted)">FST►</text>
         <g transform="rotate(${ang} 70 70)">
-          <polygon points="68.2,76 70,22 71.8,76 70,84" fill="${isOffline?'#475569':(connOn?'#e2e8f0':'#f59e0b')}"/>
+          <polygon points="68.2,76 70,22 71.8,76 70,84" fill="${isOffline?'var(--viz-idle)':(connOn?'var(--viz-bright)':'var(--warn)')}"/>
         </g>
-        <circle cx="70" cy="70" r="4.5" fill="#1e293b" stroke="var(--gc-neutral)" stroke-width="1"/>
-        <rect x="44" y="96" width="52" height="15" fill="#020508" stroke="var(--gc-border)" stroke-width="0.9"/>
-        <text x="70" y="107" text-anchor="middle" font-size="9.5" font-weight="500" fill="${isOffline?'var(--text-muted)':'#ffffff'}">${isOffline?'----.-':lp.rpm.toFixed(1)}</text>
+        <circle cx="70" cy="70" r="4.5" fill="var(--bg-card)" stroke="var(--viz-bright)" stroke-width="1"/>
+        <rect x="44" y="96" width="52" height="15" fill="var(--viz-readout-bg)" stroke="var(--border-strong)" stroke-width="0.9"/>
+        <text x="70" y="107" text-anchor="middle" font-size="9.5" font-weight="600" fill="${isOffline?'var(--text-muted)':'var(--viz-readout-fg)'}">${isOffline?'----.-':lp.rpm.toFixed(1)}</text>
       </svg>
-      <div class="mono" style="font-size:11.5px;flex:1;line-height:1.5;">
-        <div style="font-weight:500;margin-bottom:5px;color:${connOn?'var(--text-main)':(ready?'#f59e0b':'var(--gc-neutral)')};">TURBINA ${lp.scada_prefix} · ${isOffline ? 'OFFLINE' : (connOn ? 'SYNC [CB CLOSED]' : (ready ? 'CHIUDI BREAKER!' : 'CB OPEN'))}</div>
+      <div class="mono sync-meta">
+        <div class="sync-title" style="color:${connOn?'var(--ok)':(ready?'var(--warn)':'var(--text-main)')};">TURBINA ${lp.scada_prefix} | ${isOffline ? 'OFFLINE' : (connOn ? 'SYNC [CB CLOSED]' : (ready ? 'CHIUDI BREAKER' : 'CB OPEN'))}</div>
         <!-- Mini IEC One-Line Breaker -->
         <svg width="100%" height="24" viewBox="0 0 210 24" style="display:block;margin-bottom:5px;">
           <text x="2" y="15" font-size="9" fill="var(--text-muted)">G${lp.num}</text>
-          <line x1="22" y1="12" x2="86" y2="12" stroke="${connOn?'var(--pipe-white)':'var(--pipe-idle)'}" stroke-width="1.6"/>
-          <rect x="86" y="4" width="16" height="16" fill="var(--bg-canvas)" stroke="${connOn?'#f8fafc':'var(--pipe-idle)'}" stroke-width="1.3"/>
-          ${connOn ? `<line x1="86" y1="12" x2="102" y2="12" stroke="#f8fafc" stroke-width="1.8"/>` : `<line x1="88" y1="12" x2="99" y2="6" stroke="var(--text-muted)" stroke-width="1.4"/>`}
-          <line x1="102" y1="12" x2="156" y2="12" stroke="${connOn?'var(--pipe-white)':'var(--pipe-idle)'}" stroke-width="1.6"/>
+          <line x1="22" y1="12" x2="86" y2="12" stroke="${connOn?'var(--viz-bright)':'var(--viz-idle)'}" stroke-width="1.6"/>
+          <rect x="86" y="4" width="16" height="16" fill="var(--bg-canvas)" stroke="${connOn?'var(--ok)':'var(--viz-idle)'}" stroke-width="1.3"/>
+          ${connOn ? `<line x1="86" y1="12" x2="102" y2="12" stroke="var(--ok)" stroke-width="1.8"/>` : `<line x1="88" y1="12" x2="99" y2="6" stroke="var(--text-muted)" stroke-width="1.4"/>`}
+          <line x1="102" y1="12" x2="156" y2="12" stroke="${connOn?'var(--viz-bright)':'var(--viz-idle)'}" stroke-width="1.6"/>
           <text x="162" y="15" font-size="9" fill="var(--text-muted)">22KV</text>
         </svg>
-        <div class="kv-row" style="padding:2px 0;"><span>Δf (50.0 Hz)</span><div class="bar-track" style="width:82px;height:7px;"><div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--text-muted);"></div><div style="position:absolute;left:${dfPct}%;top:0;bottom:0;width:3px;background:${hzOk?'#e2e8f0':'#f59e0b'};transform:translateX(-1.5px);"></div></div><span>${isOffline?'--':lp.gen_hz.toFixed(1)}Hz</span></div>
-        <div class="kv-row" style="padding:2px 0;"><span>ΔV (22.0 kV)</span><div class="bar-track" style="width:82px;height:7px;"><div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--text-muted);"></div><div style="position:absolute;left:${dvPct}%;top:0;bottom:0;width:3px;background:${kvOk?'#e2e8f0':'#f59e0b'};transform:translateX(-1.5px);"></div></div><span>${isOffline?'--':kv.toFixed(2)}kV</span></div>
+        <div class="kv-row" style="padding:2px 0;"><span>Δf (50.0 Hz)</span><div class="sync-center-track"><div class="sync-center-mid"></div><div class="sync-center-pin" style="left:${dfPct}%;background:${isOffline?'var(--viz-idle)':(hzOk?'var(--ok)':'var(--warn)')};"></div></div><span>${isOffline?'--':lp.gen_hz.toFixed(1)}Hz</span></div>
+        <div class="kv-row" style="padding:2px 0;"><span>ΔV (22.0 kV)</span><div class="sync-center-track"><div class="sync-center-mid"></div><div class="sync-center-pin" style="left:${dvPct}%;background:${isOffline?'var(--viz-idle)':(kvOk?'var(--ok)':'var(--warn)')};"></div></div><span>${isOffline?'--':kv.toFixed(2)}kV</span></div>
         <div style="margin-top:4px;color:var(--text-muted);font-size:11px;">RPM: <b style="color:var(--text-main);">${isOffline?'--':lp.rpm.toFixed(1)}</b> · LOAD: <b style="color:var(--text-main);">${isOffline?'--':(lp.gen_kw/1000).toFixed(1)} MW</b></div>
       </div>
     </div>`;
@@ -3040,6 +4328,7 @@ function renderLoopsAndSync(a, isOffline=false) {
 
 function drawChart(svgId, series, yMin, yMax) {
   const el = document.getElementById(svgId);
+  if (!el) return;
   const W = 540, H = 165, padL = 38, padR = 12, padT = 14, padB = 22;
   const cw = W - padL - padR, ch = H - padT - padB;
   let out = "";
@@ -3048,18 +4337,25 @@ function drawChart(svgId, series, yMin, yMax) {
     out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border-soft)" stroke-dasharray="3 3"/>
             <text x="${padL-5}" y="${y+3}" text-anchor="end" font-size="9" class="svg-text-muted">${val.toFixed(0)}</text>`;
   }
-  series.forEach(s => {
-    if (!s.pts.length) return;
-    const d = s.pts.map((v, idx) => {
-      const x = padL + (s.pts.length === 1 ? cw : (idx / (s.pts.length - 1)) * cw);
-      const y = padT + ch - clamp((v - yMin) / Math.max(1e-6, yMax - yMin), 0, 1) * ch;
-      return `${idx===0?'M':'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(" ");
-    out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dash?'1.4':'2.2'}" stroke-dasharray="${s.dash||''}"/>`;
-  });
+  out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+ch}" stroke="var(--border-strong)" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT+ch}" x2="${W-padR}" y2="${padT+ch}" stroke="var(--border-strong)" stroke-width="1"/>`;
+  const hasPts = series.some(s => s.pts && s.pts.length > 0);
+  if (!hasPts) {
+    out += `<text x="${padL + cw/2}" y="${padT + ch/2 + 3}" text-anchor="middle" font-size="10" class="svg-text-muted">IN ATTESA DATI STORICI...</text>`;
+  } else {
+    series.forEach(s => {
+      if (!s.pts.length) return;
+      const d = s.pts.map((v, idx) => {
+        const x = padL + (s.pts.length === 1 ? cw : (idx / (s.pts.length - 1)) * cw);
+        const y = padT + ch - clamp((v - yMin) / Math.max(1e-6, yMax - yMin), 0, 1) * ch;
+        return `${idx===0?'M':'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      out += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dash?'1.4':'2.2'}" stroke-dasharray="${s.dash||''}"/>`;
+    });
+  }
   let lx = padL + 4;
   series.forEach(s => {
-    out += `<rect x="${lx}" y="${H-13}" width="10" height="4" rx="1" fill="${s.color}"/>
+    out += `<rect x="${lx}" y="${H-13}" width="10" height="4" rx="0" fill="${s.color}"/>
             <text x="${lx+14}" y="${H-8}" font-size="9.5" class="svg-text-main">${s.name}</text>`;
     lx += 14 + s.name.length * 6.4 + 14;
   });
@@ -3067,34 +4363,60 @@ function drawChart(svgId, series, yMin, yMax) {
 }
 
 function renderTrends(history) {
-  if (!history || !history.length) return;
+  const hasHist = Array.isArray(history) && history.length > 0;
+  if (!hasHist) {
+    ["tr-core-val", "tr-grid-val", "tr-prz-val", "tr-stg-val"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "--";
+    });
+    drawChart("chart-core", [
+      {name:"Core °C", color:"var(--viz-chart-1)", pts: []},
+      {name:"Target", color:"var(--viz-chart-2)", dash:"4 3", pts: []},
+      {name:"Tsat", color:"var(--viz-chart-3)", dash:"2 2", pts: []},
+    ], 50, 420);
+    drawChart("chart-grid", [
+      {name:"Netto MW", color:"var(--viz-chart-2)", pts: []},
+      {name:"Domanda", color:"var(--viz-chart-4)", dash:"5 3", pts: []},
+      {name:"Resistor", color:"var(--viz-chart-3)", dash:"2 2", pts: []},
+    ], 0, 60);
+    drawChart("chart-prz", [
+      {name:"Pres bar", color:"var(--viz-chart-4)", pts: []},
+      {name:"Rods %", color:"var(--viz-chart-5)", dash:"4 2", pts: []},
+    ], 0, 200);
+    drawChart("chart-stg", [
+      {name:"SG A", color:"var(--viz-chart-4)", pts: []},
+      {name:"SG B", color:"var(--viz-chart-2)", dash:"5 2", pts: []},
+      {name:"SG C", color:"var(--viz-chart-3)", dash:"2 2", pts: []},
+    ], 0, 110);
+    return;
+  }
   const last = history[history.length - 1];
   document.getElementById("tr-core-val").textContent = `${last.core_temp}°C (tgt ${last.core_op}°, Tsat ${last.t_sat}°)`;
   drawChart("chart-core", [
-    {name:"Core °C", color:"#ef4444", pts: history.map(h=>h.core_temp)},
-    {name:"Target", color:"#10b981", dash:"4 3", pts: history.map(h=>h.core_op)},
-    {name:"Tsat", color:"#f59e0b", dash:"2 2", pts: history.map(h=>h.t_sat)},
+    {name:"Core °C", color:"var(--viz-chart-1)", pts: history.map(h=>h.core_temp)},
+    {name:"Target", color:"var(--viz-chart-2)", dash:"4 3", pts: history.map(h=>h.core_op)},
+    {name:"Tsat", color:"var(--viz-chart-3)", dash:"2 2", pts: history.map(h=>h.t_sat)},
   ], 50, Math.max(420, ...history.map(h=>Math.max(h.core_temp, h.t_sat))+20));
 
   document.getElementById("tr-grid-val").textContent = `Net ${last.net_mw} / Dem ${last.demand_mw} MW`;
   const maxMw = Math.max(60, ...history.map(h=>Math.max(h.demand_mw, h.gen_mw, h.net_mw)) + 10);
   drawChart("chart-grid", [
-    {name:"Netto MW", color:"#10b981", pts: history.map(h=>h.net_mw)},
-    {name:"Domanda", color:"#38bdf8", dash:"4 3", pts: history.map(h=>h.demand_mw)},
-    {name:"Resistor", color:"#f59e0b", pts: history.map(h=>h.res_mw)},
+    {name:"Netto MW", color:"var(--viz-chart-2)", pts: history.map(h=>h.net_mw)},
+    {name:"Domanda", color:"var(--viz-chart-4)", dash:"5 3", pts: history.map(h=>h.demand_mw)},
+    {name:"Resistor", color:"var(--viz-chart-3)", dash:"2 2", pts: history.map(h=>h.res_mw)},
   ], 0, maxMw);
 
   document.getElementById("tr-prz-val").textContent = `${last.core_press} bar · Rods ${last.rods}%`;
   drawChart("chart-prz", [
-    {name:"Pres bar", color:"#38bdf8", pts: history.map(h=>h.core_press)},
-    {name:"Rods %", color:"#c084fc", pts: history.map(h=>h.rods)},
+    {name:"Pres bar", color:"var(--viz-chart-4)", pts: history.map(h=>h.core_press)},
+    {name:"Rods %", color:"var(--viz-chart-5)", dash:"4 2", pts: history.map(h=>h.rods)},
   ], 0, 200);
 
   document.getElementById("tr-stg-val").textContent = `A:${last.l1_p}b B:${last.l2_p}b C:${last.l3_p}b`;
   drawChart("chart-stg", [
-    {name:"SG A", color:"#38bdf8", pts: history.map(h=>h.l1_p)},
-    {name:"SG B", color:"#10b981", pts: history.map(h=>h.l2_p)},
-    {name:"SG C", color:"#f59e0b", pts: history.map(h=>h.l3_p)},
+    {name:"SG A", color:"var(--viz-chart-4)", pts: history.map(h=>h.l1_p)},
+    {name:"SG B", color:"var(--viz-chart-2)", dash:"5 2", pts: history.map(h=>h.l2_p)},
+    {name:"SG C", color:"var(--viz-chart-3)", dash:"2 2", pts: history.map(h=>h.l3_p)},
   ], 0, 110);
 }
 
@@ -3112,10 +4434,10 @@ function renderMpcVisuals(a, isOffline=false) {
   const cem = (exp && exp.cem) ? exp.cem : null;
   const nnSt = (mpc && mpc.nn_status) ? mpc.nn_status : { blend_pct: 0, samples: 0, train_steps: 0 };
 
-  if (nnTag) nnTag.textContent = isOffline ? "OFFLINE" : (g ? `BLEND ${nnSt.blend_pct}% · ${nnSt.samples}c` : "STANDBY");
-  if (rsTag) rsTag.textContent = isOffline ? "OFFLINE" : (cb ? (cb.is_hold ? "HOLD OTTIMALE" : `SCELTO -${cb.gain_pct.toFixed(1)}%`) : "STANDBY");
+  if (nnTag) nnTag.textContent = isOffline ? "--" : (g ? `Blend ${nnSt.blend_pct}% · ${nnSt.samples}c` : "Standby");
+  if (rsTag) rsTag.textContent = isOffline ? "--" : (cb ? (cb.is_hold ? "Hold ottimale" : `Scelto -${cb.gain_pct.toFixed(1)}%`) : "Standby");
 
-  // 1. GRAFO SVG RETE NEURALE LIVE WP-PINN v4.0 (14 gruppi input -> 10 H1 -> 10 H2 [skip] -> 8 H3 -> 10 Output)
+  // Grafo rete neurale WP-PINN (14 -> 10 -> 10 [skip] -> 8 -> 10)
   const inLbls = (g && g.in_labels) || ["Core T/Cr","Rods/ΔR","Fuel/ΣPr","SG P/H2O","Prim/Sec","MSCV/Byp","MW/ΔPr","ΔSec/M/B","PZR P/Fl","PZR H/Sp","Prim C/L","Cond/D1","Vac/OMSI","Cnd I/O"];
   const outLbls = (g && g.out_labels) || ["ΔT Core","ΔP SG","ΔH2O SG","ΔMW","ΔP PZR","ΔFill PZR","ΔT Cond","ΔVac%","ΔH2O Cnd","ΔRet%"];
   const outUnits = ["°", "b", "%", "MW", "b", "%", "°", "%", "%", "%"];
@@ -3136,23 +4458,22 @@ function renderMpcVisuals(a, isOffline=false) {
   const pOut = layerPos(outLbls.length, 616, 44, 294);
 
   const actColor = (v) => {
-    if (isOffline || !g || Math.abs(v) < 0.03) return "#1e293b";
-    return v >= 0 ? "#38bdf8" : "#f59e0b";
+    if (isOffline || !g || Math.abs(v) < 0.03) return "var(--viz-idle)";
+    return v >= 0 ? "var(--viz-pos)" : "var(--viz-neg)";
   };
-  const actFill = (v) => {
-    if (isOffline || !g || Math.abs(v) < 0.03) return "var(--bg-canvas)";
+  const actFillAttrs = (v) => {
+    if (isOffline || !g || Math.abs(v) < 0.03) return 'fill="var(--bg-canvas)"';
     const op = clamp(Math.abs(v) * 0.75 + 0.14, 0.14, 0.88).toFixed(2);
-    return v >= 0 ? `rgba(56,189,248,${op})` : `rgba(245,158,11,${op})`;
+    return `fill="${v >= 0 ? 'var(--viz-pos)' : 'var(--viz-neg)'}" fill-opacity="${op}"`;
   };
 
   let edgesSvg = "";
   const drawEdges = (fromP, toP, eList) => {
     if (!eList || !eList.length || isOffline) {
-      // Topologia diseccitata pulita
       fromP.forEach((aP, i) => {
         toP.forEach((bP, j) => {
           if ((i + j) % 3 === 0) {
-            edgesSvg += `<line x1="${aP.x}" y1="${aP.y}" x2="${bP.x}" y2="${bP.y}" stroke="var(--gc-border)" stroke-width="0.6" stroke-opacity="0.28"/>`;
+            edgesSvg += `<line x1="${aP.x}" y1="${aP.y}" x2="${bP.x}" y2="${bP.y}" stroke="var(--viz-idle)" stroke-width="0.6" stroke-opacity="0.35"/>`;
           }
         });
       });
@@ -3162,7 +4483,7 @@ function renderMpcVisuals(a, isOffline=false) {
       const aP = fromP[si], bP = toP[di];
       if (!aP || !bP) return;
       const aw = Math.abs(w);
-      const col = w >= 0 ? "#38bdf8" : "#f59e0b";
+      const col = w >= 0 ? "var(--viz-pos)" : "var(--viz-neg)";
       edgesSvg += `<line x1="${aP.x}" y1="${aP.y}" x2="${bP.x}" y2="${bP.y}" stroke="${col}" stroke-width="${(0.6 + aw * 1.4).toFixed(2)}" stroke-opacity="${(0.18 + aw * 0.62).toFixed(2)}"/>`;
     });
   };
@@ -3171,10 +4492,9 @@ function renderMpcVisuals(a, isOffline=false) {
   drawEdges(pH2, pH3, g && g.edges ? g.edges.e3 : []);
   drawEdges(pH3, pOut, g && g.edges ? g.edges.e4 : []);
 
-  // Skip connection arc H1 -> H2 (+0.5*h1)
-  const skipCol = (!isOffline && g) ? "#38bdf8" : "var(--gc-border)";
-  let skipSvg = `<path d="M 240,42 Q 312,12 384,42" fill="none" stroke="${skipCol}" stroke-width="1.8" stroke-dasharray="4 3" opacity="${!isOffline && g ? 0.85 : 0.4}"/>
-    <text x="312" y="21" text-anchor="middle" font-size="8.5" font-weight="500" fill="${skipCol}">SKIP +0.5·H1 → H2</text>`;
+  const skipCol = (!isOffline && g) ? "var(--viz-pos)" : "var(--viz-idle)";
+  let skipSvg = `<path d="M 240,42 Q 312,12 384,42" fill="none" stroke="${skipCol}" stroke-width="1.8" stroke-dasharray="4 3" stroke-opacity="${!isOffline && g ? 0.85 : 0.45}"/>
+    <text x="312" y="21" text-anchor="middle" font-size="8.5" font-weight="600" fill="${skipCol}">SKIP +0.5·H1 → H2</text>`;
   for (let i = 0; i < 10; i++) {
     const sv = Math.abs((g && g.skip_vals ? g.skip_vals[i] : 0) || 0);
     skipSvg += `<line x1="${pH1[i].x}" y1="${pH1[i].y}" x2="${pH2[i].x}" y2="${pH2[i].y}" stroke="${skipCol}" stroke-width="0.9" stroke-dasharray="2 3" stroke-opacity="${!isOffline && g ? clamp(0.16 + sv * 0.8, 0.16, 0.65).toFixed(2) : '0.15'}"/>`;
@@ -3183,56 +4503,56 @@ function renderMpcVisuals(a, isOffline=false) {
   let nodesSvg = "";
   pIn.forEach((pt, i) => {
     const v = inVals[i] || 0;
-    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="5" fill="${actFill(v)}" stroke="${actColor(v)}" stroke-width="1.3"/>
+    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="5" ${actFillAttrs(v)} stroke="${actColor(v)}" stroke-width="1.3"/>
       <text x="${pt.x - 10}" y="${pt.y + 3}" text-anchor="end" font-size="8" fill="var(--text-muted)">${esc(inLbls[i] || "")}</text>`;
   });
   pH1.forEach((pt, i) => {
     const v = h1Vals[i] || 0;
-    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="6.5" fill="${actFill(v)}" stroke="${actColor(v)}" stroke-width="1.3"/>`;
+    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="6.5" ${actFillAttrs(v)} stroke="${actColor(v)}" stroke-width="1.3"/>`;
   });
   pH2.forEach((pt, i) => {
     const v = h2Vals[i] || 0;
-    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="6.5" fill="${actFill(v)}" stroke="${actColor(v)}" stroke-width="1.3"/>`;
+    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="6.5" ${actFillAttrs(v)} stroke="${actColor(v)}" stroke-width="1.3"/>`;
   });
   pH3.forEach((pt, i) => {
     const v = h3Vals[i] || 0;
-    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="7" fill="${actFill(v)}" stroke="${actColor(v)}" stroke-width="1.3"/>`;
+    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="7" ${actFillAttrs(v)} stroke="${actColor(v)}" stroke-width="1.3"/>`;
   });
   pOut.forEach((pt, i) => {
     const vn = outNorm[i] || 0, vp = outPhys[i] || 0;
     const resStr = (!isOffline && g) ? `${vp >= 0 ? '+' : ''}${vp.toFixed(1)}${outUnits[i] || ''}` : '--';
-    const colTxt = (!isOffline && g && Math.abs(vp) > 0.05) ? (vp >= 0 ? "#38bdf8" : "#f59e0b") : "var(--text-muted)";
-    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="6.5" fill="${actFill(vn)}" stroke="${actColor(vn)}" stroke-width="1.4"/>
+    const colTxt = (!isOffline && g && Math.abs(vp) > 0.05) ? (vp >= 0 ? "var(--viz-pos)" : "var(--viz-neg)") : "var(--text-muted)";
+    nodesSvg += `<circle cx="${pt.x}" cy="${pt.y}" r="6.5" ${actFillAttrs(vn)} stroke="${actColor(vn)}" stroke-width="1.4"/>
       <text x="${pt.x + 12}" y="${pt.y + 3}" font-size="8" font-weight="500" fill="var(--text-main)">${esc(outLbls[i] || "")}</text>
       <text x="748" y="${pt.y + 3}" text-anchor="end" font-size="8.5" font-weight="600" fill="${colTxt}">${resStr}</text>`;
   });
 
-  nnEl.innerHTML = `<svg viewBox="0 0 760 330" style="width:100%;height:auto;display:block;background:var(--bg-canvas);border:1px solid var(--border-soft);border-radius:2px;">
-    <text x="102" y="18" text-anchor="middle" font-size="9" font-weight="500" fill="var(--gc-neutral)">INPUT (32)</text>
-    <text x="240" y="18" text-anchor="middle" font-size="9" font-weight="500" fill="var(--gc-neutral)">H1 (80)</text>
-    <text x="384" y="18" text-anchor="middle" font-size="9" font-weight="500" fill="var(--gc-neutral)">H2 (80)</text>
-    <text x="510" y="18" text-anchor="middle" font-size="9" font-weight="500" fill="var(--gc-neutral)">H3 (40)</text>
-    <text x="646" y="18" text-anchor="middle" font-size="9" font-weight="500" fill="var(--gc-neutral)">RESIDUI FISICI (10)</text>
+  nnEl.innerHTML = `<svg class="viz-svg" viewBox="0 0 760 330">
+    <text x="102" y="18" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-main)">INPUT (32)</text>
+    <text x="240" y="18" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-main)">H1 (80)</text>
+    <text x="384" y="18" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-main)">H2 (80)</text>
+    <text x="510" y="18" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-main)">H3 (40)</text>
+    <text x="646" y="18" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-main)">RESIDUI FISICI (10)</text>
     ${edgesSvg}
     ${skipSvg}
     ${nodesSvg}
-    ${(!isOffline && g) ? '' : `<rect x="260" y="148" width="240" height="24" fill="var(--bg-panel)" stroke="var(--gc-border)"/><text x="380" y="163" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-muted)">${isOffline ? 'TELEMETRIA OFFLINE · IN STANDBY' : 'MOTORE IN STANDBY'}</text>`}
-    <circle cx="18" cy="316" r="4" fill="#38bdf8"/><text x="26" y="319" font-size="8.5" fill="var(--text-muted)">Peso / Attivazione +</text>
-    <circle cx="152" cy="316" r="4" fill="#f59e0b"/><text x="160" y="319" font-size="8.5" fill="var(--text-muted)">Peso / Attivazione −</text>
-    <line x1="288" y1="316" x2="310" y2="316" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/><text x="316" y="319" font-size="8.5" fill="var(--text-muted)">Skip Residuo (+0.5·H1)</text>
-    <text x="748" y="319" text-anchor="end" font-size="8.5" fill="var(--gc-neutral)">Blend NN ${nnSt.blend_pct || 0}% · Fisica ${100 - (nnSt.blend_pct || 0)}%</text>
+    ${(!isOffline && g) ? '' : `<rect x="260" y="148" width="240" height="24" fill="var(--bg-panel)" stroke="var(--border-strong)"/><text x="380" y="163" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-muted)">${isOffline ? 'In standby — attesa dati' : 'Motore in standby'}</text>`}
+    <circle cx="18" cy="316" r="4" fill="var(--viz-pos)"/><text x="26" y="319" font-size="8.5" fill="var(--text-muted)">Peso / Attivazione +</text>
+    <circle cx="152" cy="316" r="4" fill="var(--viz-neg)"/><text x="160" y="319" font-size="8.5" fill="var(--text-muted)">Peso / Attivazione −</text>
+    <line x1="288" y1="316" x2="310" y2="316" stroke="var(--viz-pos)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="316" y="319" font-size="8.5" fill="var(--text-muted)">Skip Residuo (+0.5·H1)</text>
+    <text x="748" y="319" text-anchor="end" font-size="8.5" fill="var(--text-main)">Blend NN ${nnSt.blend_pct || 0}% · Fisica ${100 - (nnSt.blend_pct || 0)}%</text>
   </svg>`;
 
-  // 2. PANNELLO SVG RAGIONAMENTO MPC: COSTO HOLD vs BEST + CURVA CEM + FEATURE ATTRIBUTION
+  // Costo Hold vs Piano, curva CEM e feature attribution
   if (isOffline || !cb || !cem) {
-    rsEl.innerHTML = `<svg viewBox="0 0 760 330" style="width:100%;height:auto;display:block;background:var(--bg-canvas);border:1px solid var(--border-soft);border-radius:2px;">
-      <rect x="12" y="12" width="394" height="306" fill="var(--bg-panel)" stroke="var(--gc-border)"/>
-      <text x="209" y="36" text-anchor="middle" font-size="10" font-weight="500" fill="var(--gc-neutral)">SCOMPOSIZIONE COSTO HOLD vs PIANO</text>
-      <text x="209" y="168" text-anchor="middle" font-size="10" fill="var(--text-muted)">${isOffline ? 'TELEMETRIA OFFLINE — IN ATTESA DATI MPC' : 'OTTIMIZZATORE IN STANDBY'}</text>
-      <rect x="418" y="12" width="330" height="148" fill="var(--bg-panel)" stroke="var(--gc-border)"/>
-      <text x="583" y="34" text-anchor="middle" font-size="9.5" font-weight="500" fill="var(--gc-neutral)">ESPLORAZIONE CEM (480 PIANI +60s)</text>
-      <rect x="418" y="170" width="330" height="148" fill="var(--bg-panel)" stroke="var(--gc-border)"/>
-      <text x="583" y="192" text-anchor="middle" font-size="9.5" font-weight="500" fill="var(--gc-neutral)">FEATURE ATTRIBUTION WP-PINN (TOP 8)</text>
+    rsEl.innerHTML = `<svg class="viz-svg" viewBox="0 0 760 330">
+      <rect x="12" y="12" width="394" height="306" fill="var(--bg-panel)" stroke="var(--border-strong)"/>
+      <text x="209" y="36" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-main)">SCOMPOSIZIONE COSTO HOLD vs PIANO</text>
+      <text x="209" y="168" text-anchor="middle" font-size="10" fill="var(--text-muted)">${isOffline ? 'In attesa dati MPC' : 'Ottimizzatore in standby'}</text>
+      <rect x="418" y="12" width="330" height="148" fill="var(--bg-panel)" stroke="var(--border-strong)"/>
+      <text x="583" y="34" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-main)">ESPLORAZIONE CEM (480 PIANI +60s)</text>
+      <rect x="418" y="170" width="330" height="148" fill="var(--bg-panel)" stroke="var(--border-strong)"/>
+      <text x="583" y="192" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text-main)">FEATURE ATTRIBUTION WP-PINN (TOP 8)</text>
     </svg>`;
     return;
   }
@@ -3241,8 +4561,8 @@ function renderMpcVisuals(a, isOffline=false) {
   const holdV = cb.hold || [];
   const bestV = cb.best || [];
   const maxAbsB = Math.max(1.0, ...holdV.map(v => Math.abs(v)), ...bestV.map(v => Math.abs(v)));
-  const stCol = cb.is_hold ? "#22c55e" : "#38bdf8";
-  const stBg = cb.is_hold ? "rgba(34,197,94,0.12)" : "rgba(56,189,248,0.12)";
+  const stCol = cb.is_hold ? "var(--ok)" : "var(--viz-pos)";
+  const stBg = cb.is_hold ? "var(--ok-bg)" : "var(--info-bg)";
   const ratStr = String(cb.rationale || "").slice(0, 58);
 
   let barsSvg = "";
@@ -3251,16 +4571,15 @@ function renderMpcVisuals(a, isOffline=false) {
     const hv = Number(holdV[i] || 0), bv = Number(bestV[i] || 0);
     const hw = clamp(Math.abs(hv) / maxAbsB * 188, 2, 188);
     const bw = clamp(Math.abs(bv) / maxAbsB * 188, 2, 188);
-    const hCol = hv < 0 ? "#64748b" : "#94a3b8";
-    const bCol = bv < hv - 0.05 ? "#22c55e" : (bv > hv + 0.05 ? "#f59e0b" : "#38bdf8");
+    const hCol = hv < 0 ? "var(--viz-idle)" : "var(--viz-mid)";
+    const bCol = bv < hv - 0.05 ? "var(--ok)" : (bv > hv + 0.05 ? "var(--warn)" : "var(--viz-pos)");
     barsSvg += `<text x="16" y="${y + 11}" font-size="9" fill="var(--text-main)">${esc(lbl)}</text>
       <rect x="116" y="${y + 1}" width="188" height="16" fill="var(--bg-canvas)" stroke="var(--border-soft)" stroke-width="0.6"/>
-      <rect x="116" y="${y + 2}" width="${hw.toFixed(1)}" height="5.5" fill="${hCol}" opacity="0.65"/>
+      <rect x="116" y="${y + 2}" width="${hw.toFixed(1)}" height="5.5" fill="${hCol}" fill-opacity="0.72"/>
       <rect x="116" y="${y + 9.5}" width="${bw.toFixed(1)}" height="6.5" fill="${bCol}"/>
       <text x="398" y="${y + 12}" text-anchor="end" font-size="8.8" fill="var(--text-main)">${hv.toFixed(1)} → ${bv.toFixed(1)}</text>`;
   });
 
-  // Curva esplorazione CEM (quantili ordinati crescenti)
   const curve = (cem.curve && cem.curve.length) ? cem.curve : [cb.best_total, cb.hold_total];
   const minC = Math.min(...curve, cb.best_total, cb.hold_total, cb.threshold);
   const maxC = Math.max(...curve, cb.hold_total, cb.threshold, minC + 1.0);
@@ -3275,7 +4594,6 @@ function renderMpcVisuals(a, isOffline=false) {
   const xBest = gx0 + 10;
   const xHold = gx0 + clamp((cem.hold_rank_pct || 0) / 100.0, 0.02, 0.96) * (gx1 - gx0);
 
-  // Feature attribution top 8
   const attr = (g && g.attribution) ? g.attribution.slice(0, 8) : [];
   let attrSvg = "";
   attr.forEach((it, i) => {
@@ -3284,41 +4602,41 @@ function renderMpcVisuals(a, isOffline=false) {
     const aw = (sc / 100.0 * 184).toFixed(1);
     attrSvg += `<text x="428" y="${ay + 8}" font-size="8.5" fill="var(--text-main)">${esc(it.name)}</text>
       <rect x="506" y="${ay + 1}" width="184" height="8.5" fill="var(--bg-canvas)" stroke="var(--border-soft)" stroke-width="0.6"/>
-      <rect x="506" y="${ay + 1}" width="${aw}" height="8.5" fill="${i < 2 ? '#38bdf8' : '#0ea5e9'}" opacity="${(1.0 - i * 0.07).toFixed(2)}"/>
-      <text x="740" y="${ay + 8.5}" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--gc-neutral)">${sc.toFixed(0)}%</text>`;
+      <rect x="506" y="${ay + 1}" width="${aw}" height="8.5" fill="${i < 2 ? 'var(--viz-pos)' : 'var(--viz-bar)'}" fill-opacity="${(1.0 - i * 0.07).toFixed(2)}"/>
+      <text x="740" y="${ay + 8.5}" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--text-main)">${sc.toFixed(0)}%</text>`;
   });
 
-  rsEl.innerHTML = `<svg viewBox="0 0 760 330" style="width:100%;height:auto;display:block;background:var(--bg-canvas);border:1px solid var(--border-soft);border-radius:2px;">
+  rsEl.innerHTML = `<svg class="viz-svg" viewBox="0 0 760 330">
     <!-- SCOMPOSIZIONE COSTO HOLD vs PIANO -->
-    <rect x="8" y="8" width="398" height="314" fill="var(--bg-panel)" stroke="var(--gc-border)"/>
+    <rect x="8" y="8" width="398" height="314" fill="var(--bg-panel)" stroke="var(--border-strong)"/>
     <rect x="16" y="14" width="382" height="36" fill="${stBg}" stroke="${stCol}" stroke-width="0.9"/>
     <text x="24" y="29" font-size="9.5" font-weight="600" fill="${stCol}">${cb.is_hold ? 'HOLD OTTIMALE' : `PIANO SCELTO (-${cb.gain_pct.toFixed(1)}% COSTO)`}</text>
     <text x="24" y="43" font-size="8.5" fill="var(--text-main)">${esc(ratStr)}</text>
-    <text x="16" y="64" font-size="8" font-weight="500" fill="var(--text-muted)">COMPONENTE</text>
-    <text x="210" y="64" text-anchor="middle" font-size="8" font-weight="500" fill="var(--text-muted)">BARRA SUP: HOLD · INF: PIANO</text>
-    <text x="398" y="64" text-anchor="end" font-size="8" font-weight="500" fill="var(--text-muted)">HOLD → BEST</text>
+    <text x="16" y="64" font-size="8" font-weight="600" fill="var(--text-muted)">COMPONENTE</text>
+    <text x="210" y="64" text-anchor="middle" font-size="8" font-weight="600" fill="var(--text-muted)">BARRA SUP: HOLD · INF: PIANO</text>
+    <text x="398" y="64" text-anchor="end" font-size="8" font-weight="600" fill="var(--text-muted)">HOLD → BEST</text>
     ${barsSvg}
     <line x1="16" y1="305" x2="398" y2="305" stroke="var(--border-soft)" stroke-width="0.8"/>
     <text x="16" y="317" font-size="8.5" font-weight="600" fill="var(--text-muted)">TOT HOLD: ${cb.hold_total.toFixed(1)} · SOGLIA: ${cb.threshold.toFixed(1)}</text>
     <text x="398" y="317" text-anchor="end" font-size="8.8" font-weight="600" fill="${stCol}">SCELTO: ${cb.best_total.toFixed(1)}</text>
 
     <!-- CURVA ESPLORAZIONE CEM -->
-    <rect x="416" y="8" width="336" height="154" fill="var(--bg-panel)" stroke="var(--gc-border)"/>
-    <text x="426" y="24" font-size="9" font-weight="600" fill="var(--gc-neutral)">ESPLORAZIONE CEM (${cem.n_p1 || 360}+${cem.n_p2 || 120} PIANI)</text>
-    <text x="742" y="24" text-anchor="end" font-size="8.5" fill="${cem.best_from_p2 ? '#38bdf8' : 'var(--text-muted)'}">${cem.best_from_p2 ? 'RAFFINATO PASS 2' : 'PASS 1 GLOBALE'}</text>
-    <polygon points="${areaStr}" fill="rgba(56,189,248,0.12)"/>
-    <polyline points="${ptsStr}" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
-    <line x1="${gx0}" y1="${yThr.toFixed(1)}" x2="${gx1}" y2="${yThr.toFixed(1)}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3"/>
-    <text x="${gx1 - 2}" y="${Math.max(38, yThr - 3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#f59e0b">SOGLIA HOLD</text>
-    <circle cx="${xHold.toFixed(1)}" cy="${yHold.toFixed(1)}" r="4" fill="#f59e0b" stroke="#020509" stroke-width="1"/>
-    <text x="${xHold.toFixed(1)}" y="${Math.max(40, yHold - 6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="600" fill="#f59e0b">HOLD</text>
-    <circle cx="${xBest}" cy="${yBest.toFixed(1)}" r="4.5" fill="#22c55e" stroke="#020509" stroke-width="1"/>
-    <text x="${xBest + 7}" y="${Math.min(130, yBest + 3).toFixed(1)}" font-size="8" font-weight="600" fill="#22c55e">BEST (${cb.best_total.toFixed(1)})</text>
+    <rect x="416" y="8" width="336" height="154" fill="var(--bg-panel)" stroke="var(--border-strong)"/>
+    <text x="426" y="24" font-size="9" font-weight="600" fill="var(--text-main)">ESPLORAZIONE CEM (${cem.n_p1 || 360}+${cem.n_p2 || 120} PIANI)</text>
+    <text x="742" y="24" text-anchor="end" font-size="8.5" fill="${cem.best_from_p2 ? 'var(--viz-pos)' : 'var(--text-muted)'}">${cem.best_from_p2 ? 'RAFFINATO PASS 2' : 'PASS 1 GLOBALE'}</text>
+    <polygon points="${areaStr}" fill="var(--viz-pos)" fill-opacity="0.14"/>
+    <polyline points="${ptsStr}" fill="none" stroke="var(--viz-pos)" stroke-width="1.6"/>
+    <line x1="${gx0}" y1="${yThr.toFixed(1)}" x2="${gx1}" y2="${yThr.toFixed(1)}" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="${gx1 - 2}" y="${Math.max(38, yThr - 3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="var(--warn)">SOGLIA HOLD</text>
+    <circle cx="${xHold.toFixed(1)}" cy="${yHold.toFixed(1)}" r="4" fill="var(--warn)" stroke="var(--bg-canvas)" stroke-width="1"/>
+    <text x="${xHold.toFixed(1)}" y="${Math.max(40, yHold - 6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--warn)">HOLD</text>
+    <circle cx="${xBest}" cy="${yBest.toFixed(1)}" r="4.5" fill="var(--ok)" stroke="var(--bg-canvas)" stroke-width="1"/>
+    <text x="${xBest + 7}" y="${Math.min(130, yBest + 3).toFixed(1)}" font-size="8" font-weight="600" fill="var(--ok)">BEST (${cb.best_total.toFixed(1)})</text>
     <text x="426" y="152" font-size="8" fill="var(--text-muted)">0% (Ottimo) ─────────────── Rank HOLD: Top ${Number(cem.hold_rank_pct || 0).toFixed(0)}% ──► 92%</text>
 
     <!-- FEATURE ATTRIBUTION LIVE WP-PINN -->
-    <rect x="416" y="170" width="336" height="152" fill="var(--bg-panel)" stroke="var(--gc-border)"/>
-    <text x="426" y="186" font-size="9" font-weight="600" fill="var(--gc-neutral)">FEATURE ATTRIBUTION WP-PINN (PESO SENSORE LIVE)</text>
+    <rect x="416" y="170" width="336" height="152" fill="var(--bg-panel)" stroke="var(--border-strong)"/>
+    <text x="426" y="186" font-size="9" font-weight="600" fill="var(--text-main)">FEATURE ATTRIBUTION WP-PINN (PESO SENSORE LIVE)</text>
     ${attrSvg}
   </svg>`;
 }
@@ -3353,7 +4671,7 @@ function renderProcedures(a) {
         <td class="mono">${eStr}</td>
       </tr>`;
     }).join("");
-    html += `<div class="scada-panel" style="margin-bottom:10px;">
+    html += `<div class="scada-panel">
       <div class="panel-hdr"><span>SALUTE &amp; USURA MACCHINE (LIVE · RATEO &amp; ORE RESIDUE)</span><span class="panel-hdr-tag mono">${esc(wpsTxt)}</span></div>
       <div class="panel-body">
         <table class="twin-tbl">
@@ -3365,10 +4683,10 @@ function renderProcedures(a) {
   }
   if (a.core_guide) {
     const g = a.core_guide; let firstPending = false;
-    html += `<div class="scada-panel" style="margin-bottom:10px;">
+    html += `<div class="scada-panel">
       <div class="panel-hdr"><span>${esc(g.title)}</span><span class="panel-hdr-tag">${esc(g.status_badge)}</span></div>
-      <div class="panel-body">
-        ${g.steps.map(([ok, desc], i) => {
+      <div class="proc-recessed">
+        ${(g.steps || []).map(([ok, desc], i) => {
           const isNext = !ok && !firstPending; if (isNext) firstPending = true;
           return `<div class="step-row ${ok?'done':(isNext?'next':'')}"><span class="badge ${ok?'b-ok':(isNext?'b-stab':'b-effic')}">${ok?'OK':(isNext?'PROSSIMO':(i+1))}</span><span>${esc(desc)}</span></div>`;
         }).join("")}
@@ -3377,32 +4695,32 @@ function renderProcedures(a) {
   }
   (a.maintenance_guides || []).forEach(g => {
     let firstPending = false;
-    html += `<div class="scada-panel" style="margin-bottom:10px;">
+    html += `<div class="scada-panel">
       <div class="panel-hdr"><span>MANUTENZIONE LOOP ${g.loop_num}</span><span class="panel-hdr-tag">${esc(g.status_badge)}</span></div>
-      <div class="panel-body">
-        ${g.comp_notes.length ? `<div style="margin-bottom:8px;padding:7px 10px;background:var(--info-bg);border:1px solid var(--info);border-radius:4px;"><b>Compensazione altri loop:</b><br>${g.comp_notes.map(([,m]) => `• ${esc(m)}`).join("<br>")}</div>` : ""}
-        ${g.steps.map(([ok, desc], i) => {
+      <div class="proc-recessed">
+        ${(g.comp_notes || []).length ? `<div class="proc-comp-box"><b>Compensazione altri loop:</b><br>${(g.comp_notes || []).map(([,m]) => `• ${esc(m)}`).join("<br>")}</div>` : ""}
+        ${(g.steps || []).map(([ok, desc], i) => {
           const isNext = !ok && !firstPending; if (isNext) firstPending = true;
           return `<div class="step-row ${ok?'done':(isNext?'next':'')}"><span class="badge ${ok?'b-ok':(isNext?'b-stab':'b-manut')}">${ok?'OK':(isNext?'PROSSIMO':(i+1))}</span><span>${esc(desc)}</span></div>`;
         }).join("")}
         <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">${esc(g.drain_note)}</div>
-        ${a.silenced_alarms.length ? `<div style="font-size:11px;color:var(--maint);margin-top:4px;">Allarmi silenziati: ${a.silenced_alarms.map(esc).join(" | ")}</div>` : ""}
+        ${(a.silenced_alarms || []).length ? `<div style="font-size:11px;color:var(--maint);margin-top:4px;">Allarmi silenziati: ${(a.silenced_alarms || []).map(esc).join(" | ")}</div>` : ""}
       </div></div>`;
   });
   (a.loop_startup_guides || []).forEach(g => {
     let firstPending = false;
-    html += `<div class="scada-panel" style="margin-bottom:10px;border-color:var(--info);">
+    html += `<div class="scada-panel" style="border-color:var(--info);">
       <div class="panel-hdr"><span>${esc(g.title)}</span><span class="panel-hdr-tag">${esc(g.status_badge)}</span></div>
-      <div class="panel-body">
-        ${g.steps.map(([ok, desc], i) => {
+      <div class="proc-recessed">
+        ${(g.steps || []).map(([ok, desc], i) => {
           const isNext = !ok && !firstPending; if (isNext) firstPending = true;
           return `<div class="step-row ${ok?'done':(isNext?'next':'')}"><span class="badge ${ok?'b-ok':(isNext?'b-stab':'b-effic')}">${ok?'OK':(isNext?'PROSSIMO':(i+1))}</span><span>${highlightCommands(desc)}</span></div>`;
         }).join("")}
       </div></div>`;
   });
   if (!html) {
-    html = `<div class="scada-panel"><div class="panel-hdr"><span>NESSUNA PROCEDURA ATTIVA</span></div>
-      <div class="panel-body">Usa i pulsanti in alto (<b>MANUT L1/L2/L3</b>, <b>SPEGN. CORE</b>, <b>ACCENS. CORE</b>) oppure togli la manutenzione da un loop fermo per avviare la procedura guidata di riattivazione in 10 step.</div></div>`;
+    html = `<div class="scada-panel proc-panel-fill"><div class="panel-hdr"><span>NESSUNA PROCEDURA ATTIVA</span><span class="panel-hdr-tag mono hdr-st-off">STANDBY</span></div>
+      <div class="proc-recessed">Usa i pulsanti nelle tabelle sopra (<b>Manut. L1/L2/L3</b>, <b>Spegn. Totale</b>, <b>Accens. Core</b>) oppure togli la manutenzione da un loop fermo per avviare la procedura guidata di riattivazione in 10 step.</div></div>`;
   }
   el.innerHTML = html;
 }
@@ -3428,7 +4746,10 @@ function renderFaceplate(a) {
       ["Relief Tank Vent", `${c.prz_relief.toFixed(0)} %`], ["Spray Valve (Loop C)", `${c.prz_spray.toFixed(0)} %`],
       ["Integrità", `${c.prz_integrity.toFixed(0)} %`]);
   } else if (inspectedUnit.startsWith("loop_")) {
-    const num = Number(inspectedUnit.split("_")[1]), lp = a.loops.find(x => x.num === num), p = lp.scada_prefix;
+    const num = Number(inspectedUnit.split("_")[1]);
+    const lp = (a.loops || []).find(x => x.num === num);
+    if (!lp) return;
+    const p = lp.scada_prefix;
     titleEl.textContent = `FACEPLATE · LOOP ${num} (${p})`;
     rows.push(["Stato", lp.in_maintenance ? "MANUTENZIONE" : (lp.connected ? "SYNC RETE" : "OPEN")],
       ["SG Pressione / Temp", `${lp.sec_press.toFixed(1)} bar / ${lp.sec_temp.toFixed(0)} °C`],
@@ -3476,20 +4797,27 @@ function renderFaceplate(a) {
 
 function renderAll(state) {
   if (isShutDown) return;
-  const offBox = document.getElementById("offline-box");
   const isOffline = !state || !state.online || !state.analysis || !!state.offline_synthetic;
   const effState = isOffline
     ? makeOfflineState((state && state.error) ? state.error : "Webserver Nucleares non raggiungibile (http://localhost:8785)", state)
     : state;
 
   if (isOffline) {
-    offBox.classList.add("show");
-    offBox.textContent = `TELEMETRIA SPENTA / OFFLINE — ${effState.error || "Gioco chiuso o webserver http://localhost:8785 non attivo"} (sinottici diseccitati)`;
+    const errInfo = formatCommError(effState.error || "");
+    setCommBanner({ show: true, ...errInfo });
   } else if (!state.offline_synthetic && state.backend_version && state.backend_version !== "4.0") {
-    offBox.classList.add("show");
-    offBox.textContent = "ATTENZIONE: il processo Python nucleares_scada.py in esecuzione è una versione vecchia! Vai in COMANDI & PROCEDURE -> SALVA & CHIUDI (o CTRL+C) e rilancia python nucleares_scada.py per attivare SCADA-DCS v4.0.";
-  } else offBox.classList.remove("show");
+    setCommBanner({
+      show: true,
+      tag: getCurrentTheme() === "crt" ? "WARN SYS:" : "Avviso Sys",
+      summary: "Versione backend nucleares_scada.py obsoleta — riavvia il server Python per attivare v4.0.",
+      detail: `backend_version rilevata: ${state.backend_version}`,
+      stateClass: "state-warn"
+    });
+  } else {
+    setCommBanner({ show: false });
+  }
 
+  lastRenderedState = effState;
   const a = effState.analysis;
   lastAnalysis = a;
   renderHeaderAndKpis(effState, isOffline);
@@ -3510,7 +4838,8 @@ function renderAll(state) {
 }
 
 async function poll() {
-  if (isShutDown) return;
+  if (isShutDown || pollInFlight) return;
+  pollInFlight = true;
   try {
     const r = await fetch("/api/state");
     if (r.ok) { lastState = await r.json(); renderAll(lastState); }
@@ -3518,9 +4847,12 @@ async function poll() {
   } catch (e) {
     if (isShutDown) return;
     renderAll(makeOfflineState("Server SCADA locale non raggiungibile. Riavvia nucleares_scada.py.", lastState));
+  } finally {
+    pollInFlight = false;
   }
 }
 
+syncThemeControls(getCurrentTheme());
 renderAll(makeOfflineState("Connessione iniziale al webserver in corso..."));
 poll();
 pollTimer = setInterval(poll, 1000);
